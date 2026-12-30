@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReCampus - Buy, Swap & Save</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        campus: {
+                            dark: '#1b3b24',
+                            deep: '#122918',
+                            lime: '#8ab84e',
+                            limeHover: '#78a53f',
+                            cream: '#f7f8f4',
+                            warm: '#eef0e8',
+                            sand: '#dce1d2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f7f8f4;
+            color: #1b3b24;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .preloved-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .preloved-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -10px rgba(27, 59, 36, 0.16);
+        }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-pop {
+            animation: modalPop 0.2s ease-out forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-campus-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand SVG Logo -->
+            <button onclick="resetFilters()" class="flex items-center gap-2 shrink-0 focus:outline-none" aria-label="ReCampus Home">
+                <svg viewBox="0 0 260 72" class="h-10 sm:h-12 w-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="14" width="66" height="44" rx="10" fill="#8ab84e" transform="rotate(-4 37 36)"/>
+                    <text x="37" y="47" text-anchor="middle" fill="#1b3b24" font-family="Inter, sans-serif" font-weight="900" font-size="31" letter-spacing="-1">Re</text>
+                    <text x="76" y="49" fill="#1b3b24" font-family="Inter, sans-serif" font-weight="900" font-size="38" letter-spacing="-1.5">Campus</text>
+                    <path d="M126 11 Q148 1 170 11" stroke="#8ab84e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <polygon points="168,5 177,13 166,15" fill="#8ab84e"/>
+                    <path d="M170 61 Q148 70 126 61" stroke="#8ab84e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <polygon points="128,67 119,59 130,57" fill="#8ab84e"/>
+                </svg>
+            </button>
+
+            <!-- Desktop Search -->
+            <div class="hidden md:flex flex-1 max-w-xl relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input
+                    id="searchInputDesktop"
+                    type="text"
+                    oninput="syncSearch(this.value)"
+                    placeholder="Search textbooks, clothes, gadgets, dorm kits..."
+                    class="w-full pl-11 pr-4 py-2.5 rounded-full bg-campus-cream border border-campus-sand focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/25 outline-none text-sm font-medium"
+                >
+            </div>
+
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button
+                    id="favoritesToggleBtn"
+                    onclick="toggleFavoritesView()"
+                    class="relative flex items-center gap-1.5 px-3 py-2 rounded-full border border-campus-sand bg-white hover:bg-campus-warm text-campus-dark text-xs sm:text-sm font-bold transition-colors"
+                    title="Saved Wishlist"
+                >
+                    <i data-lucide="heart" id="favHeaderIcon" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Saved</span>
+                    <span id="favCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-campus-dark text-campus-lime text-[11px] font-black">0</span>
+                </button>
+                <button
+                    onclick="openPostModal()"
+                    class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-campus-dark hover:bg-campus-deep text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all active:scale-95"
+                >
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-campus-lime"></i>
+                    <span>Post Ad</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                    id="searchInputMobile"
+                    type="text"
+                    oninput="syncSearch(this.value)"
+                    placeholder="Search preloved campus items..."
+                    class="w-full pl-10 pr-4 py-2 rounded-full bg-campus-cream border border-campus-sand focus:border-campus-lime outline-none text-sm font-medium"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-campus-dark via-campus-deep to-[#0d1f12] text-white p-6 sm:p-8 shadow-md">
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div class="max-w-xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-campus-lime/20 border border-campus-lime/40 text-campus-lime text-[11px] font-extrabold uppercase tracking-wider mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Buy, Swap &amp; Save
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                        Campus Preloved Kits,<br class="hidden sm:block"> Bought &amp; Sold by Students.
+                    </h1>
+                    <p class="text-green-100/80 text-xs sm:text-sm mt-2 leading-relaxed">
+                        List items for sale or post what you are looking to buy (WTB). Every listing syncs live so other students can view details and contact you on WhatsApp.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-center min-w-[96px]">
+                        <p id="heroTotalItems" class="text-xl sm:text-2xl font-black text-campus-lime">0</p>
+                        <p class="text-[11px] font-semibold text-green-100/80">Items Live</p>
+                    </div>
+                    <button onclick="openPostModal()" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-campus-lime hover:bg-campus-limeHover text-campus-deep font-extrabold text-sm shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        + List Item
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Cloud Sync Status Banner -->
+        <div id="syncTipBanner" class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-campus-warm border border-campus-sand rounded-2xl px-4 py-2.5 text-xs sm:text-sm">
+            <div class="flex items-start sm:items-center gap-2 text-campus-dark">
+                <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mt-1 sm:mt-0 animate-pulse"></span>
+                <p id="cloudStatusText">
+                    <span class="font-bold">Connecting to ReCampus Live...</span> Loading shared student listings.
+                </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 pl-5 sm:pl-0">
+                <button onclick="openSyncModal()" class="font-bold text-campus-dark underline decoration-campus-lime decoration-2 underline-offset-2 hover:text-campus-lime transition-colors">
+                    About Sync
+                </button>
+                <button onclick="document.getElementById('syncTipBanner').classList.add('hidden')" class="p-1 text-slate-400 hover:text-slate-600" aria-label="Dismiss tip">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== LISTING TYPE TABS (ALL / FOR SALE / WTB) ==================== -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="inline-flex items-center p-1 rounded-full bg-campus-warm border border-campus-sand shadow-sm">
+            <button id="typeTabAll" onclick="selectListingType('all')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all bg-campus-dark text-white shadow-sm">
+                All Posts
+            </button>
+            <button id="typeTabSell" onclick="selectListingType('sell')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-campus-dark">
+                For Sale
+            </button>
+            <button id="typeTabBuy" onclick="selectListingType('buy')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-amber-700">
+                Looking to Buy (WTB)
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== CATEGORY CHIPS & FILTER BAR ==================== -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- Scrollable Category Chips -->
+            <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- Condition & Sort Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <select id="conditionSelect" onchange="applyFilters()" class="px-3.5 py-2 rounded-full bg-white border border-campus-sand text-xs font-bold text-campus-dark focus:border-campus-lime outline-none">
+                    <option value="All">All Conditions</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Gently Used">Gently Used</option>
+                    <option value="Vintage/Thrift">Vintage/Thrift</option>
+                    <option value="Well Used">Well Used</option>
+                </select>
+                <select id="sortSelect" onchange="applyFilters()" class="px-3.5 py-2 rounded-full bg-white border border-campus-sand text-xs font-bold text-campus-dark focus:border-campus-lime outline-none">
+                    <option value="newest">Newest First</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN LISTINGS GRID ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 id="sectionTitle" class="text-lg sm:text-xl font-black text-campus-dark">All Preloved Finds</h2>
+                <p id="resultsCount" class="text-xs font-semibold text-slate-500">Showing 0 items</p>
+            </div>
+            <button id="clearFiltersBtn" onclick="resetFilters()" class="hidden px-3 py-1.5 rounded-full bg-campus-warm hover:bg-campus-sand text-xs font-bold text-campus-dark transition-colors">
+                Clear filters
+            </button>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="bg-white rounded-3xl border border-campus-sand p-8 sm:p-12 text-center max-w-lg mx-auto mt-6 shadow-sm">
+            <div class="w-16 h-16 mx-auto rounded-3xl bg-campus-lime/20 text-campus-dark flex items-center justify-center mb-4">
+                <i data-lucide="package-open" class="w-8 h-8"></i>
+            </div>
+            <h3 id="emptyStateTitle" class="text-xl font-black text-campus-dark">No preloved items yet</h3>
+            <p id="emptyStateDesc" class="text-sm text-slate-500 mt-2 leading-relaxed">
+                The campus shelf is completely fresh! Be the first student to list an item for sale or post what you are looking to buy.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+                <button onclick="openPostModal()" class="px-6 py-3 rounded-full bg-campus-dark hover:bg-campus-deep text-white font-extrabold text-sm shadow-sm transition-all active:scale-95 flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4 text-campus-lime"></i>
+                    Post Your First Item
+                </button>
+                <button id="emptyResetBtn" onclick="resetFilters()" class="hidden px-5 py-3 rounded-full bg-campus-warm hover:bg-campus-sand text-campus-dark font-bold text-sm transition-colors">
+                    Show All
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mt-auto border-t border-campus-sand bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong class="text-campus-dark">ReCampus</strong> — Buy, Swap &amp; Save. Built for students.</p>
+            <p>Meet safely on campus when buying or swapping items.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: POST NEW ITEM ==================== -->
+    <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-campus-cream w-full max-w-xl max-h-[92vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col modal-pop border border-campus-sand">
+            <!-- Header -->
+            <div class="bg-campus-dark text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-black text-base sm:text-lg">Post to ReCampus</h3>
+                    <p class="text-[11px] text-green-100/80">Your listing will be visible live to all students.</p>
+                </div>
+                <button onclick="closePostModal()" class="p-1.5 rounded-full hover:bg-white/10" aria-label="Close modal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="postAdForm" onsubmit="handlePostSubmit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <!-- Listing Type Toggle -->
+                <div>
+                    <label class="block text-sm font-bold text-campus-dark mb-1.5">What would you like to post? *</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="postTypeSellBtn" onclick="setPostType('sell')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-dark bg-campus-dark text-white font-extrabold text-sm transition-all">
+                            <i data-lucide="tag" class="w-4 h-4 text-campus-lime"></i>
+                            For Sale (Sell)
+                        </button>
+                        <button type="button" id="postTypeBuyBtn" onclick="setPostType('buy')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-sand bg-white text-slate-600 font-extrabold text-sm transition-all hover:border-amber-400">
+                            <i data-lucide="search" class="w-4 h-4 text-amber-500"></i>
+                            Looking to Buy (WTB)
+                        </button>
+                    </div>
+                    <input type="hidden" id="itemListingType" value="sell">
+                </div>
+
+                <!-- Photo Upload -->
+                <div>
+                    <label class="block text-sm font-bold text-campus-dark mb-1.5">Item Photo</label>
+                    <div
+                        id="dropZone"
+                        onclick="document.getElementById('itemImageInput').click()"
+                        class="relative border-2 border-dashed border-campus-sand hover:border-campus-lime rounded-2xl p-4 text-center cursor-pointer transition-colors bg-white"
+                    >
+                        <input type="file" id="itemImageInput" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)">
+                        <div id="uploadPlaceholder" class="py-3">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-campus-lime/20 text-campus-dark flex items-center justify-center mb-2">
+                                <i data-lucide="camera" class="w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm font-bold text-slate-700">Click to upload photo or drag &amp; drop</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Auto-compressed and shared live with all students</p>
+                        </div>
+                        <div id="imagePreviewContainer" class="hidden">
+                            <img id="imagePreview" src="" alt="Preview" class="max-h-48 mx-auto rounded-xl object-cover">
+                            <button type="button" onclick="clearImageUpload(event)" class="mt-2 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+                                Remove Photo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Title & Price -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label for="itemTitle" class="block text-sm font-bold text-campus-dark mb-1">Item Name *</label>
+                        <input
+                            type="text"
+                            id="itemTitle"
+                            required
+                            placeholder="e.g. Casio fx-570EX Calculator"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/25 outline-none text-sm"
+                        >
+                    </div>
+                    <div>
+                        <label id="itemPriceLabel" for="itemPrice" class="block text-sm font-bold text-campus-dark mb-1">Price (RM) *</label>
+                        <input
+                            type="number"
+                            id="itemPrice"
+                            required
+                            min="0"
+                            step="0.50"
+                            placeholder="35"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/25 outline-none text-sm font-bold"
+                        >
+                    </div>
+                </div>
+
+                <!-- Category & Condition -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="itemCategory" class="block text-sm font-bold text-campus-dark mb-1">Category *</label>
+                        <select id="itemCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm font-medium">
+                            <option value="Textbooks & Notes">Textbooks &amp; Notes</option>
+                            <option value="Pre-loved Clothes">Pre-loved Clothes</option>
+                            <option value="Gadgets & Tech">Gadgets &amp; Tech</option>
+                            <option value="Dorm & Room">Dorm &amp; Room</option>
+                            <option value="Study Kits">Study Kits</option>
+                            <option value="Bags & Shoes">Bags &amp; Shoes</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="itemCondition" class="block text-sm font-bold text-campus-dark mb-1">Condition *</label>
+                        <select id="itemCondition" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm font-medium">
+                            <option value="Like New">Like New</option>
+                            <option value="Gently Used">Gently Used</option>
+                            <option value="Vintage/Thrift">Vintage/Thrift</option>
+                            <option value="Well Used">Well Used</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Location & Seller Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="sellerName" class="block text-sm font-bold text-campus-dark mb-1">Your Name *</label>
+                        <input
+                            type="text"
+                            id="sellerName"
+                            required
+                            placeholder="e.g. Aina"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm"
+                        >
+                    </div>
+                    <div>
+                        <label for="sellerPhone" class="block text-sm font-bold text-campus-dark mb-1">Phone / WhatsApp *</label>
+                        <input
+                            type="tel"
+                            id="sellerPhone"
+                            required
+                            placeholder="e.g. 0123456789"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="itemLocation" class="block text-sm font-bold text-campus-dark mb-1">Campus / Meetup Location *</label>
+                    <input
+                        type="text"
+                        id="itemLocation"
+                        required
+                        placeholder="e.g. Main Library / Hostel Block B"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm"
+                    >
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label for="itemDescription" class="block text-sm font-bold text-campus-dark mb-1">Details *</label>
+                    <textarea
+                        id="itemDescription"
+                        required
+                        rows="3"
+                        placeholder="Describe condition, size, defects (if any), or when you can meet up..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm resize-none"
+                    ></textarea>
+                </div>
+
+                <!-- Submit -->
+                <button
+                    type="submit"
+                    class="w-full py-3.5 rounded-2xl bg-campus-dark hover:bg-campus-deep text-white font-extrabold text-sm shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                >
+                    <i data-lucide="send" class="w-4 h-4 text-campus-lime"></i>
+                    Publish Live Now
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ITEM DETAILS & CONTACT ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col modal-pop border border-campus-sand">
+            <!-- Image Header -->
+            <div class="relative aspect-[16/10] sm:aspect-[16/9] bg-campus-warm shrink-0">
+                <img id="detailImage" src="" alt="" class="w-full h-full object-cover">
+                <button onclick="closeDetailModal()" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center transition-colors" aria-label="Close">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <button id="detailFavBtn" class="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow flex items-center justify-center" aria-label="Save"></button>
+                <span id="detailConditionBadge" class="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-extrabold shadow"></span>
+                <span id="detailTypeBadge" class="absolute bottom-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-extrabold shadow"></span>
+            </div>
+
+            <!-- Content -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div>
+                    <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+                        <span id="detailCategory" class="font-extrabold text-campus-lime uppercase tracking-wide"></span>
+                        <span id="detailTime"></span>
+                    </div>
+                    <h2 id="detailTitle" class="text-xl sm:text-2xl font-black text-campus-dark mt-1 leading-tight"></h2>
+                    <p id="detailPrice" class="text-2xl font-black text-campus-dark mt-2"></p>
+                    <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 mt-1">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-campus-lime"></i>
+                        <span id="detailLocation"></span>
+                    </p>
+                </div>
+
+                <div class="bg-campus-cream rounded-2xl p-4 border border-campus-sand">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Item Details</h4>
+                    <p id="detailDescription" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <!-- Seller Card -->
+                <div class="bg-white rounded-2xl p-4 border border-campus-sand flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="detailSellerAvatar" class="w-11 h-11 rounded-2xl bg-campus-dark text-campus-lime flex items-center justify-center font-black text-lg shrink-0">S</div>
+                        <div>
+                            <p id="detailSellerName" class="font-extrabold text-campus-dark text-sm"></p>
+                            <p id="detailSellerPhone" class="text-xs font-bold text-slate-500"></p>
+                        </div>
+                    </div>
+                    <button id="deleteAdBtn" class="hidden items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Delete Ad
+                    </button>
+                </div>
+
+                <!-- Contact Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <a id="whatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-sm shadow-sm transition-all active:scale-95">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        WhatsApp
+                    </a>
+                    <a id="callBtn" href="#" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-campus-dark hover:bg-campus-deep text-white font-extrabold text-sm shadow-sm transition-all active:scale-95">
+                        <i data-lucide="phone" class="w-4 h-4 text-campus-lime"></i>
+                        Call Now
+                    </a>
+                    <button id="copyPhoneBtn" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-campus-warm hover:bg-campus-sand text-campus-dark font-extrabold text-sm transition-all active:scale-95">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copy Number
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SYNC INFO ==================== -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden modal-pop border border-campus-sand">
+            <div class="bg-campus-dark text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-extrabold text-base flex items-center gap-2">
+                    <i data-lucide="globe" class="w-5 h-5 text-campus-lime"></i>
+                    Real-Time Cloud Sync Active
+                </h3>
+                <button onclick="closeSyncModal()" class="p-1.5 rounded-full hover:bg-white/10" aria-label="Close tip">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
+                <p>
+                    <strong>ReCampus</strong> is connected to a live shared cloud database. Every <strong>For Sale</strong> or <strong>Looking to Buy (WTB)</strong> post—along with its compressed photo, price, and seller phone number—updates automatically for all students on any phone or computer.
+                </p>
+                <div class="bg-campus-cream rounded-2xl p-4 border border-campus-sand space-y-1.5">
+                    <h4 class="font-extrabold text-campus-dark flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-campus-lime"></i>
+                        No Extra Setup Needed
+                    </h4>
+                    <p class="text-xs text-slate-600">
+                        Your wishlist stays saved on your device, and you can delete any listing that you posted using the <strong>Delete Ad</strong> button inside its detail view.
+                    </p>
+                </div>
+                <div class="pt-1 flex justify-end">
+                    <button onclick="closeSyncModal()" class="px-5 py-2.5 rounded-full bg-campus-dark text-white font-bold text-sm hover:bg-campus-deep">
+                        Got it!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60]">
+        <div class="bg-campus-dark text-white px-5 py-3 rounded-full shadow-xl border border-campus-lime/40 flex items-center gap-2 text-xs sm:text-sm font-bold">
+            <i data-lucide="check-circle" class="w-4 h-4 text-campus-lime"></i>
+            <span id="toastMessage">Done!</span>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC (FIREBASE + UI) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const STORAGE_KEY_FAVS = 'recampus_preloved_favs_v4';
+        const COLLECTION_NAME = 'recampus_listings';
+
+        const CATEGORIES = [
+            'All',
+            'Textbooks & Notes',
+            'Pre-loved Clothes',
+            'Gadgets & Tech',
+            'Dorm & Room',
+            'Study Kits',
+            'Bags & Shoes'
+        ];
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeListings = null;
+
+        let items = [];
+        let favorites = [];
+        let activeCategory = 'All';
+        let activeListingType = 'all';
+        let searchQuery = '';
+        let showFavoritesOnly = false;
+        let uploadedImageBase64 = '';
+        let toastTimer = null;
+
+        function setCloudStatus(isLive, message) {
+            const dot = document.getElementById('cloudStatusDot');
+            const text = document.getElementById('cloudStatusText');
+            if (!dot || !text) return;
+            if (isLive) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-campus-lime shrink-0 mt-1 sm:mt-0';
+                text.innerHTML = `<span class="font-bold">Live Cloud Sync:</span> ${message}`;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mt-1 sm:mt-0';
+                text.innerHTML = `<span class="font-bold">Sync Notice:</span> ${message}`;
+            }
+        }
+
+        async function initFirebase() {
+            try {
+                // Your ReCampus Firebase configuration for GitHub Pages / standalone hosting
+                const defaultFirebaseConfig = {
+                    apiKey: "AIzaSyDylbiQ83qjEacGfrw7NAAegSqB-hWfH4o",
+                    authDomain: "recampus-b7a3d.firebaseapp.com",
+                    projectId: "recampus-b7a3d",
+                    storageBucket: "recampus-b7a3d.firebasestorage.app",
+                    messagingSenderId: "753895549303",
+                    appId: "1:753895549303:web:80db40720018da80375972",
+                    measurementId: "G-M8EGZSZ7YW"
+                };
+
+                const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                    ? JSON.parse(__firebase_config)
+                    : defaultFirebaseConfig;
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                });
+
+                subscribeToListings();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setCloudStatus(false, 'Could not connect to shared database. Please refresh.');
+            }
+        }
+
+        function subscribeToListings() {
+            if (!db || !currentUser) return;
+            if (unsubscribeListings) unsubscribeListings();
+
+            const listingsRef = collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+
+            unsubscribeListings = onSnapshot(
+                listingsRef,
+                (snapshot) => {
+                    const loaded = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        loaded.push({
+                            id: docSnap.id,
+                            ...data,
+                            type: data.type === 'buy' ? 'buy' : 'sell',
+                            createdAt: Number(data.createdAt) || Date.now()
+                        });
+                    });
+                    items = loaded;
+                    setCloudStatus(true, 'All students see posted items in real time.');
+                    applyFilters();
+                },
+                (error) => {
+                    console.error('Firestore snapshot error:', error);
+                    setCloudStatus(false, 'Unable to load live items right now.');
+                }
+            );
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFavorites();
+            renderCategoryChips();
+            updateFavCounter();
+            applyFilters();
+            setupDragAndDrop();
+            lucide.createIcons();
+            initFirebase();
+        });
+
+        function loadFavorites() {
+            try {
+                const rawFavs = localStorage.getItem(STORAGE_KEY_FAVS);
+                favorites = rawFavs ? JSON.parse(rawFavs) : [];
+            } catch (e) {
+                favorites = [];
+            }
+        }
+
+        function saveFavorites() {
+            try {
+                localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(favorites));
+            } catch (e) {}
+            updateFavCounter();
+        }
+
+        function updateFavCounter() {
+            document.getElementById('favCountBadge').textContent = favorites.length;
+            const btn = document.getElementById('favoritesToggleBtn');
+            const icon = document.getElementById('favHeaderIcon');
+            if (showFavoritesOnly) {
+                btn.classList.add('border-campus-lime', 'bg-campus-lime/20');
+                icon.setAttribute('fill', '#1b3b24');
+            } else {
+                btn.classList.remove('border-campus-lime', 'bg-campus-lime/20');
+                icon.removeAttribute('fill');
+            }
+        }
+
+        function selectListingType(type) {
+            activeListingType = type;
+            const tabAll = document.getElementById('typeTabAll');
+            const tabSell = document.getElementById('typeTabSell');
+            const tabBuy = document.getElementById('typeTabBuy');
+
+            const base = 'px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all ';
+            tabAll.className = base + (type === 'all' ? 'bg-campus-dark text-white shadow-sm' : 'text-slate-600 hover:text-campus-dark');
+            tabSell.className = base + (type === 'sell' ? 'bg-campus-dark text-white shadow-sm' : 'text-slate-600 hover:text-campus-dark');
+            tabBuy.className = base + (type === 'buy' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-amber-700');
+
+            applyFilters();
+        }
+
+        function setPostType(type) {
+            const input = document.getElementById('itemListingType');
+            const sellBtn = document.getElementById('postTypeSellBtn');
+            const buyBtn = document.getElementById('postTypeBuyBtn');
+            const priceLabel = document.getElementById('itemPriceLabel');
+
+            input.value = type;
+            if (type === 'buy') {
+                buyBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-amber-500 bg-amber-500 text-white font-extrabold text-sm transition-all shadow-sm';
+                sellBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-sand bg-white text-slate-600 font-extrabold text-sm transition-all hover:border-campus-lime';
+                priceLabel.textContent = 'Budget (RM) *';
+            } else {
+                sellBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-dark bg-campus-dark text-white font-extrabold text-sm transition-all shadow-sm';
+                buyBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-sand bg-white text-slate-600 font-extrabold text-sm transition-all hover:border-amber-400';
+                priceLabel.textContent = 'Price (RM) *';
+            }
+        }
+
+        function renderCategoryChips() {
+            const container = document.getElementById('categoryChips');
+            if (!container) return;
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat;
+                return `
+                    <button
+                        onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+                        class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition-all border ${
+                            isActive
+                                ? 'bg-campus-dark text-white border-campus-dark shadow-sm'
+                                : 'bg-white text-slate-600 border-campus-sand hover:border-campus-lime hover:text-campus-dark'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            activeCategory = cat;
+            renderCategoryChips();
+            applyFilters();
+        }
+
+        function syncSearch(val) {
+            searchQuery = val;
+            const desk = document.getElementById('searchInputDesktop');
+            const mob = document.getElementById('searchInputMobile');
+            if (desk && desk.value !== val) desk.value = val;
+            if (mob && mob.value !== val) mob.value = val;
+            applyFilters();
+        }
+
+        function toggleFavoritesView(forceTrue = false) {
+            showFavoritesOnly = forceTrue ? true : !showFavoritesOnly;
+            updateFavCounter();
+            applyFilters();
+        }
+
+        function resetFilters() {
+            activeCategory = 'All';
+            activeListingType = 'all';
+            showFavoritesOnly = false;
+            syncSearch('');
+            document.getElementById('conditionSelect').value = 'All';
+            document.getElementById('sortSelect').value = 'newest';
+            updateFavCounter();
+            selectListingType('all');
+            renderCategoryChips();
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const q = searchQuery.trim().toLowerCase();
+            const condition = document.getElementById('conditionSelect').value;
+            const sortBy = document.getElementById('sortSelect').value;
+
+            document.getElementById('heroTotalItems').textContent = items.length;
+
+            let filtered = items.filter(item => {
+                if (showFavoritesOnly && !favorites.includes(item.id)) return false;
+                if (activeListingType !== 'all' && (item.type || 'sell') !== activeListingType) return false;
+                if (activeCategory !== 'All' && item.category !== activeCategory) return false;
+                if (condition !== 'All' && item.condition !== condition) return false;
+                if (q) {
+                    const haystack = `${item.title} ${item.description} ${item.location} ${item.category} ${item.sellerName} ${item.type}`.toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (sortBy === 'newest') {
+                filtered.sort((a, b) => b.createdAt - a.createdAt);
+            } else if (sortBy === 'price_asc') {
+                filtered.sort((a, b) => Number(a.price) - Number(b.price));
+            } else if (sortBy === 'price_desc') {
+                filtered.sort((a, b) => Number(b.price) - Number(a.price));
+            }
+
+            let heading = 'All Preloved Finds';
+            if (showFavoritesOnly) heading = 'Your Saved Wishlist';
+            else if (activeListingType === 'sell') heading = 'Items For Sale';
+            else if (activeListingType === 'buy') heading = 'Looking to Buy (WTB)';
+            else if (activeCategory !== 'All') heading = activeCategory;
+
+            document.getElementById('sectionTitle').textContent = heading;
+            document.getElementById('resultsCount').textContent =
+                `Showing ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+
+            const isFiltered = showFavoritesOnly || activeListingType !== 'all' || activeCategory !== 'All' || condition !== 'All' || q !== '';
+            document.getElementById('clearFiltersBtn').classList.toggle('hidden', !isFiltered);
+
+            renderListings(filtered);
+        }
+
+        function formatPrice(val) {
+            const num = Number(val);
+            return Number.isInteger(num) ? `RM ${num}` : `RM ${num.toFixed(2)}`;
+        }
+
+        function timeAgo(ts) {
+            const sec = Math.floor((Date.now() - ts) / 1000);
+            if (sec < 60) return 'Just now';
+            const min = Math.floor(sec / 60);
+            if (min < 60) return `${min}m ago`;
+            const hr = Math.floor(min / 60);
+            if (hr < 24) return `${hr}h ago`;
+            return `${Math.floor(hr / 24)}d ago`;
+        }
+
+        function getConditionClass(cond) {
+            if (cond === 'Like New') return 'bg-campus-lime text-campus-deep';
+            if (cond === 'Gently Used') return 'bg-emerald-100 text-emerald-800';
+            if (cond === 'Vintage/Thrift') return 'bg-amber-100 text-amber-900';
+            return 'bg-slate-200 text-slate-700';
+        }
+
+        function getTypeBadgeClass(type) {
+            return type === 'buy' ? 'bg-amber-500 text-white' : 'bg-campus-dark text-campus-lime';
+        }
+
+        function getTypeBadgeLabel(type) {
+            return type === 'buy' ? 'WANTED' : 'FOR SALE';
+        }
+
+        function getWhatsAppUrl(item) {
+            const digits = String(item.sellerPhone || '').replace(/\D/g, '');
+            const waNum = digits.startsWith('60')
+                ? digits
+                : (digits.startsWith('0') ? '60' + digits.slice(1) : '60' + digits);
+            const msgText = item.type === 'buy'
+                ? `Hi ${item.sellerName}, I saw your WTB post "${item.title}" (Budget ${formatPrice(item.price)}) on ReCampus. I have this item available!`
+                : `Hi ${item.sellerName}, I'm interested in buying your "${item.title}" (${formatPrice(item.price)}) on ReCampus. Is it still available?`;
+            return `https://wa.me/${waNum}?text=${encodeURIComponent(msgText)}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderListings(list) {
+            const grid = document.getElementById('listingsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                const emptyTitle = document.getElementById('emptyStateTitle');
+                const emptyDesc = document.getElementById('emptyStateDesc');
+                const emptyResetBtn = document.getElementById('emptyResetBtn');
+
+                if (items.length === 0) {
+                    emptyTitle.textContent = 'No preloved items yet';
+                    emptyDesc.textContent = 'The campus shelf is completely fresh! Be the first student to list an item for sale or post what you are looking to buy.';
+                    emptyResetBtn.classList.add('hidden');
+                } else {
+                    emptyTitle.textContent = 'No matching items found';
+                    emptyDesc.textContent = 'Try another search or filter, or post a new listing for fellow students.';
+                    emptyResetBtn.classList.remove('hidden');
+                }
+
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = list.map(item => {
+                const isFav = favorites.includes(item.id);
+                const isBuy = item.type === 'buy';
+                const fallback = `https://placehold.co/600x480/${isBuy ? '92400e' : '1b3b24'}/${isBuy ? 'fde68a' : '8ab84e'}?text=${encodeURIComponent(item.title.slice(0, 18))}`;
+                return `
+                    <article class="preloved-card bg-white rounded-3xl border border-campus-sand overflow-hidden flex flex-col">
+                        <div onclick="openDetailModal('${item.id}')" class="relative aspect-[4/3] bg-campus-warm overflow-hidden cursor-pointer">
+                            <img
+                                src="${escapeHtml(item.image || fallback)}"
+                                alt="${escapeHtml(item.title)}"
+                                loading="lazy"
+                                onerror="this.src='${fallback}'"
+                                class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                            >
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide shadow ${getTypeBadgeClass(item.type)}">
+                                ${getTypeBadgeLabel(item.type)}
+                            </span>
+                            <button
+                                type="button"
+                                onclick="toggleFavorite(event, '${item.id}')"
+                                class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center transition-transform active:scale-90"
+                                aria-label="Save to wishlist"
+                            >
+                                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-red-500 fill-red-500' : 'text-slate-600'}"></i>
+                            </button>
+                            <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold shadow-sm ${getConditionClass(item.condition)}">
+                                ${escapeHtml(item.condition)}
+                            </span>
+                        </div>
+
+                        <div class="p-3.5 sm:p-4 flex flex-col flex-1">
+                            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                                <span class="font-bold text-campus-lime uppercase tracking-wide truncate">${escapeHtml(item.category)}</span>
+                                <span class="shrink-0">${timeAgo(item.createdAt)}</span>
+                            </div>
+
+                            <h3 onclick="openDetailModal('${item.id}')" class="text-sm sm:text-[15px] font-extrabold text-campus-dark line-clamp-2 leading-snug mt-1 cursor-pointer hover:text-campus-lime transition-colors flex-1">
+                                ${escapeHtml(item.title)}
+                            </h3>
+
+                            <p class="text-lg sm:text-xl font-black ${isBuy ? 'text-amber-600' : 'text-campus-dark'} mt-2">
+                                ${isBuy ? 'Budget ' : ''}${formatPrice(item.price)}
+                            </p>
+
+                            <div class="flex flex-col gap-1 text-[11px] text-slate-500 mt-1.5 pb-3 border-b border-campus-warm">
+                                <span class="inline-flex items-center gap-1 truncate">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-campus-lime shrink-0"></i>
+                                    <span class="truncate">${escapeHtml(item.location)}</span>
+                                </span>
+                                <span class="inline-flex items-center gap-1 truncate">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                    <span class="truncate">${escapeHtml(item.sellerName)}</span>
+                                </span>
+                            </div>
+
+                            <button
+                                onclick="openDetailModal('${item.id}')"
+                                class="mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl ${isBuy ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-campus-dark hover:bg-campus-deep text-white'} text-xs font-extrabold transition-all active:scale-95"
+                            >
+                                <i data-lucide="${isBuy ? 'hand-heart' : 'shopping-bag'}" class="w-3.5 h-3.5"></i>
+                                ${isBuy ? 'I Have This Item' : 'Buy / Contact Seller'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleFavorite(event, id) {
+            event.stopPropagation();
+            const idx = favorites.indexOf(id);
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+                showToast('Removed from wishlist');
+            } else {
+                favorites.push(id);
+                showToast('Saved to your wishlist!');
+            }
+            saveFavorites();
+            applyFilters();
+        }
+
+        function openDetailModal(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
+            const isBuy = item.type === 'buy';
+            const fallback = `https://placehold.co/600x480/${isBuy ? '92400e' : '1b3b24'}/${isBuy ? 'fde68a' : '8ab84e'}?text=${encodeURIComponent(item.title.slice(0, 18))}`;
+            const imgEl = document.getElementById('detailImage');
+            imgEl.src = item.image || fallback;
+            imgEl.onerror = function() { this.src = fallback; };
+
+            document.getElementById('detailCategory').textContent = item.category;
+            document.getElementById('detailTitle').textContent = item.title;
+            document.getElementById('detailLocation').textContent = item.location;
+            document.getElementById('detailTime').textContent = `Listed ${timeAgo(item.createdAt)}`;
+            document.getElementById('detailPrice').textContent = `${isBuy ? 'Budget ' : ''}${formatPrice(item.price)}`;
+            document.getElementById('detailDescription').textContent = item.description;
+
+            const badge = document.getElementById('detailConditionBadge');
+            badge.textContent = item.condition;
+            badge.className = `absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-extrabold shadow ${getConditionClass(item.condition)}`;
+
+            const typeBadge = document.getElementById('detailTypeBadge');
+            typeBadge.textContent = getTypeBadgeLabel(item.type);
+            typeBadge.className = `absolute bottom-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-black tracking-wide shadow ${getTypeBadgeClass(item.type)}`;
+
+            document.getElementById('detailSellerName').textContent = item.sellerName;
+            document.getElementById('detailSellerPhone').textContent = item.sellerPhone;
+            document.getElementById('detailSellerAvatar').textContent = (item.sellerName || 'S').charAt(0).toUpperCase();
+
+            document.getElementById('whatsappBtn').href = getWhatsAppUrl(item);
+            document.getElementById('callBtn').href = `tel:${String(item.sellerPhone || '').replace(/\s+/g, '')}`;
+            document.getElementById('copyPhoneBtn').onclick = () => copyPhoneNumber(item.sellerPhone);
+
+            const favBtn = document.getElementById('detailFavBtn');
+            const isFav = favorites.includes(item.id);
+            favBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${isFav ? 'text-red-500 fill-red-500' : 'text-slate-600'}"></i>`;
+            favBtn.onclick = (e) => {
+                toggleFavorite(e, item.id);
+                const nowFav = favorites.includes(item.id);
+                favBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${nowFav ? 'text-red-500 fill-red-500' : 'text-slate-600'}"></i>`;
+                lucide.createIcons();
+            };
+
+            const deleteBtn = document.getElementById('deleteAdBtn');
+            const isOwner = currentUser && item.userId === currentUser.uid;
+            if (isOwner) {
+                deleteBtn.classList.remove('hidden');
+                deleteBtn.classList.add('inline-flex');
+                deleteBtn.onclick = () => deleteAd(item.id);
+            } else {
+                deleteBtn.classList.add('hidden');
+                deleteBtn.classList.remove('inline-flex');
+            }
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function copyPhoneNumber(phone) {
+            const textarea = document.createElement('textarea');
+            textarea.value = phone;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copied: ${phone}`);
+            } catch (e) {
+                showToast('Could not copy number');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        async function deleteAd(id) {
+            if (!db || !currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, id));
+                favorites = favorites.filter(f => f !== id);
+                saveFavorites();
+                closeDetailModal();
+                showToast('Your post has been deleted.');
+            } catch (err) {
+                console.error('Delete failed:', err);
+                showToast('Could not delete post. Please try again.');
+            }
+        }
+
+        function openPostModal() {
+            setPostType('sell');
+            const modal = document.getElementById('postModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closePostModal() {
+            const modal = document.getElementById('postModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function openSyncModal() {
+            const modal = document.getElementById('syncModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('syncModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function setupDragAndDrop() {
+            const zone = document.getElementById('dropZone');
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
+                zone.addEventListener(ev, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            ['dragenter', 'dragover'].forEach(ev => {
+                zone.addEventListener(ev, () => zone.classList.add('border-campus-lime', 'bg-campus-lime/5'));
+            });
+            ['dragleave', 'drop'].forEach(ev => {
+                zone.addEventListener(ev, () => zone.classList.remove('border-campus-lime', 'bg-campus-lime/5'));
+            });
+            zone.addEventListener('drop', e => {
+                const file = e.dataTransfer.files[0];
+                if (file && file.type.startsWith('image/')) processImageFile(file);
+            });
+        }
+
+        function handleImageFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) processImageFile(file);
+        }
+
+        function processImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 640;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    uploadedImageBase64 = canvas.toDataURL('image/jpeg', 0.65);
+                    document.getElementById('imagePreview').src = uploadedImageBase64;
+                    document.getElementById('uploadPlaceholder').classList.add('hidden');
+                    document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImageUpload(event) {
+            event.stopPropagation();
+            uploadedImageBase64 = '';
+            document.getElementById('itemImageInput').value = '';
+            document.getElementById('imagePreview').src = '';
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+        }
+
+        async function handlePostSubmit(event) {
+            event.preventDefault();
+            if (!db || !currentUser) {
+                showToast('Still connecting to live database. Try again in a moment.');
+                return;
+            }
+
+            const type = document.getElementById('itemListingType').value === 'buy' ? 'buy' : 'sell';
+            const title = document.getElementById('itemTitle').value.trim();
+            const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+            const category = document.getElementById('itemCategory').value;
+            const condition = document.getElementById('itemCondition').value;
+            const location = document.getElementById('itemLocation').value.trim();
+            const sellerName = document.getElementById('sellerName').value.trim();
+            const sellerPhone = document.getElementById('sellerPhone').value.trim();
+            const description = document.getElementById('itemDescription').value.trim();
+
+            const image = uploadedImageBase64 ||
+                `https://placehold.co/600x480/${type === 'buy' ? '92400e' : '1b3b24'}/${type === 'buy' ? 'fde68a' : '8ab84e'}?text=${encodeURIComponent(title.slice(0, 18))}`;
+
+            const newItem = {
+                type,
+                title,
+                price,
+                category,
+                condition,
+                location,
+                sellerName,
+                sellerPhone,
+                description,
+                image,
+                userId: currentUser.uid,
+                createdAt: Date.now()
+            };
+
+            try {
+                const listingsRef = collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+                await addDoc(listingsRef, newItem);
+
+                document.getElementById('postAdForm').reset();
+                uploadedImageBase64 = '';
+                document.getElementById('imagePreview').src = '';
+                document.getElementById('uploadPlaceholder').classList.remove('hidden');
+                document.getElementById('imagePreviewContainer').classList.add('hidden');
+
+                closePostModal();
+                resetFilters();
+                showToast(type === 'buy' ? 'Your WTB post is now live for everyone!' : 'Your item is now live for everyone!');
+            } catch (err) {
+                console.error('Publish error:', err);
+                showToast('Could not publish post. Try a smaller image.');
+            }
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            document.getElementById('toastMessage').textContent = msg;
+            container.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                container.classList.add('hidden');
+            }, 2500);
+        }
+
+        Object.assign(window, {
+            resetFilters,
+            syncSearch,
+            toggleFavoritesView,
+            openPostModal,
+            closePostModal,
+            openSyncModal,
+            closeSyncModal,
+            selectCategory,
+            selectListingType,
+            setPostType,
+            applyFilters,
+            toggleFavorite,
+            openDetailModal,
+            closeDetailModal,
+            handleImageFileSelect,
+            clearImageUpload,
+            handlePostSubmit,
+            copyPhoneNumber,
+            deleteAd
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closePostModal();
+                closeDetailModal();
+                closeSyncModal();
+            }
+        });
+        ['postModal', 'detailModal', 'syncModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', e => {
+                if (e.target.id === id) {
+                    if (id === 'postModal') closePostModal();
+                    if (id === 'detailModal') closeDetailModal();
+                    if (id === 'syncModal') closeSyncModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
