@@ -3,733 +3,663 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ReCampus - Buy, Swap & Save | Student Marketplace</title>
-    <!-- Tailwind CSS -->
+    <title>ReCampus - Buy, Swap & Save</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Poppins & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         campus: {
                             dark: '#1b3b24',
-                            deep: '#132a19',
+                            deep: '#122918',
                             lime: '#8ab84e',
-                            limeHover: '#79a441',
-                            bg: '#f4f6f4',
-                            surface: '#ffffff',
+                            limeHover: '#78a53f',
+                            cream: '#f7f8f4',
+                            warm: '#eef0e8',
+                            sand: '#dce1d2'
                         }
-                    },
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        retro: ['"Fraunces"', 'Georgia', 'serif'],
                     }
                 }
             }
         }
     </script>
     <style>
-        /* Custom scrollbar for category pills */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        body {
+            background-color: #f7f8f4;
+            color: #1b3b24;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        .preloved-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        /* Subtle card hover lift */
-        .listing-card {
-            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.2s ease;
-        }
-        .listing-card:hover {
+        .preloved-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 12px 24px -8px rgba(27, 59, 36, 0.14);
+            box-shadow: 0 12px 24px -10px rgba(27, 59, 36, 0.16);
         }
-        /* Modal animation */
-        @keyframes modalFadeIn {
-            from { opacity: 0; transform: scale(0.96) translateY(10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
         }
-        .modal-animate {
-            animation: modalFadeIn 0.22s ease-out forwards;
+        .modal-pop {
+            animation: modalPop 0.2s ease-out forwards;
         }
-        /* Toast animation */
-        @keyframes toastSlideUp {
-            from { opacity: 0; transform: translate(-50%, 20px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
-        }
-        .toast-animate {
-            animation: toastSlideUp 0.25s ease-out forwards;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-campus-bg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-    <!-- ==================== HEADER / NAVIGATION ==================== -->
-    <header class="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
-                <!-- ReCampus Custom Logo -->
-                <a href="#" onclick="resetFilters(); return false;" class="flex items-center shrink-0 focus:outline-none group" aria-label="ReCampus Home">
-                    <svg viewBox="0 0 360 115" class="h-10 sm:h-12 w-auto transition-transform group-hover:scale-[1.02]" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Top curved arrow -->
-                        <path d="M150 22 C 165 4, 195 4, 212 18" fill="none" stroke="#8ab84e" stroke-width="6.5" stroke-linecap="round"/>
-                        <path d="M204 8 L215 19 L200 24" fill="none" stroke="#8ab84e" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <!-- Bottom curved arrow -->
-                        <path d="M208 78 C 193 95, 163 95, 148 80" fill="none" stroke="#8ab84e" stroke-width="6.5" stroke-linecap="round"/>
-                        <path d="M156 89 L145 79 L160 73" fill="none" stroke="#8ab84e" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <!-- Tilted Lime Box for "Re" -->
-                        <polygon points="8,24 94,14 88,76 14,84" fill="#8ab84e"/>
-                        <!-- "Re" Text -->
-                        <text x="51" y="67" text-anchor="middle" fill="#1b3b24" font-family="Fraunces, Georgia, serif" font-weight="900" font-size="48" letter-spacing="-1">Re</text>
-                        <!-- "Campus" Text -->
-                        <text x="92" y="69" fill="#1b3b24" font-family="Fraunces, Georgia, serif" font-weight="900" font-size="56" letter-spacing="-1.5">Campus</text>
-                        <!-- Tagline -->
-                        <text x="180" y="109" text-anchor="middle" fill="#8ab84e" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" letter-spacing="0.8">Buy, Swap &amp; Save</text>
-                    </svg>
-                </a>
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-campus-sand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand SVG Logo -->
+            <button onclick="resetFilters()" class="flex items-center gap-2 shrink-0 focus:outline-none" aria-label="ReCampus Home">
+                <svg viewBox="0 0 260 72" class="h-10 sm:h-12 w-auto" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="4" y="14" width="66" height="44" rx="10" fill="#8ab84e" transform="rotate(-4 37 36)"/>
+                    <text x="37" y="47" text-anchor="middle" fill="#1b3b24" font-family="Inter, sans-serif" font-weight="900" font-size="31" letter-spacing="-1">Re</text>
+                    <text x="76" y="49" fill="#1b3b24" font-family="Inter, sans-serif" font-weight="900" font-size="38" letter-spacing="-1.5">Campus</text>
+                    <path d="M126 11 Q148 1 170 11" stroke="#8ab84e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <polygon points="168,5 177,13 166,15" fill="#8ab84e"/>
+                    <path d="M170 61 Q148 70 126 61" stroke="#8ab84e" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <polygon points="128,67 119,59 130,57" fill="#8ab84e"/>
+                </svg>
+            </button>
 
-                <!-- Right Actions -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Favorites Toggle Button -->
-                    <button id="favoritesToggleBtn" onclick="toggleFavoritesView()" class="relative flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl border border-slate-200 bg-white text-campus-dark font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-colors">
-                        <i data-lucide="heart" id="favHeaderIcon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                        <span class="hidden sm:inline">Saved</span>
-                        <span id="favCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-campus-dark text-white text-[11px] font-bold">0</span>
-                    </button>
+            <!-- Desktop Search -->
+            <div class="hidden md:flex flex-1 max-w-xl relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <input
+                    id="searchInputDesktop"
+                    type="text"
+                    oninput="syncSearch(this.value)"
+                    placeholder="Search textbooks, clothes, gadgets, dorm kits..."
+                    class="w-full pl-11 pr-4 py-2.5 rounded-full bg-campus-cream border border-campus-sand focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/25 outline-none text-sm font-medium"
+                >
+            </div>
 
-                    <!-- Post Ad CTA Button -->
-                    <button onclick="openPostModal()" class="flex items-center gap-1.5 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-campus-lime hover:bg-campus-limeHover text-campus-deep font-bold text-xs sm:text-sm shadow-sm hover:shadow transition-all active:scale-95">
-                        <i data-lucide="plus-circle" class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]"></i>
-                        <span>Sell Item</span>
-                    </button>
-                </div>
+            <!-- Header Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button
+                    id="favoritesToggleBtn"
+                    onclick="toggleFavoritesView()"
+                    class="relative flex items-center gap-1.5 px-3 py-2 rounded-full border border-campus-sand bg-white hover:bg-campus-warm text-campus-dark text-xs sm:text-sm font-bold transition-colors"
+                    title="Saved Wishlist"
+                >
+                    <i data-lucide="heart" id="favHeaderIcon" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Saved</span>
+                    <span id="favCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-campus-dark text-campus-lime text-[11px] font-black">0</span>
+                </button>
+                <button
+                    onclick="openPostModal()"
+                    class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-campus-dark hover:bg-campus-deep text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all active:scale-95"
+                >
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-campus-lime"></i>
+                    <span>Post Ad</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search -->
+        <div class="md:hidden px-4 pb-3">
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                    id="searchInputMobile"
+                    type="text"
+                    oninput="syncSearch(this.value)"
+                    placeholder="Search preloved campus items..."
+                    class="w-full pl-10 pr-4 py-2 rounded-full bg-campus-cream border border-campus-sand focus:border-campus-lime outline-none text-sm font-medium"
+                >
             </div>
         </div>
     </header>
 
-    <!-- ==================== HERO & MUDAH-STYLE SEARCH BAR ==================== -->
-    <section class="bg-campus-dark text-white pt-6 pb-8 sm:pt-8 sm:pb-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-5 sm:mb-6">
-                <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight">
-                    Buy, Swap &amp; Save Right on Campus
-                </h1>
-                <p class="text-xs sm:text-sm text-green-100/85 mt-1.5">
-                    Your trusted student marketplace for textbooks, gadgets, hostel essentials &amp; more.
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-campus-dark via-campus-deep to-[#0d1f12] text-white p-6 sm:p-8 shadow-md">
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div class="max-w-xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-campus-lime/20 border border-campus-lime/40 text-campus-lime text-[11px] font-extrabold uppercase tracking-wider mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Buy, Swap &amp; Save
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                        Campus Preloved Kits,<br class="hidden sm:block"> Bought &amp; Sold by Students.
+                    </h1>
+                    <p class="text-green-100/80 text-xs sm:text-sm mt-2 leading-relaxed">
+                        List items for sale or post what you are looking to buy (WTB). Every listing syncs live so other students can view details and contact you on WhatsApp.
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-center min-w-[96px]">
+                        <p id="heroTotalItems" class="text-xl sm:text-2xl font-black text-campus-lime">0</p>
+                        <p class="text-[11px] font-semibold text-green-100/80">Items Live</p>
+                    </div>
+                    <button onclick="openPostModal()" class="flex-1 sm:flex-none px-5 py-3.5 rounded-2xl bg-campus-lime hover:bg-campus-limeHover text-campus-deep font-extrabold text-sm shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                        + List Item
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Cloud Sync Status Banner -->
+        <div id="syncTipBanner" class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-campus-warm border border-campus-sand rounded-2xl px-4 py-2.5 text-xs sm:text-sm">
+            <div class="flex items-start sm:items-center gap-2 text-campus-dark">
+                <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mt-1 sm:mt-0 animate-pulse"></span>
+                <p id="cloudStatusText">
+                    <span class="font-bold">Connecting to ReCampus Live...</span> Loading shared student listings.
                 </p>
             </div>
-
-            <!-- Search & Filter Box -->
-            <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xl max-w-5xl mx-auto text-slate-800">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3">
-                    <!-- Keyword Search -->
-                    <div class="md:col-span-5 relative">
-                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input
-                            type="text"
-                            id="searchInput"
-                            oninput="applyFilters()"
-                            placeholder="Search textbooks, calculator, bike..."
-                            class="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm font-medium transition-all"
-                        >
-                    </div>
-
-                    <!-- Category Select -->
-                    <div class="md:col-span-3 relative">
-                        <i data-lucide="layout-grid" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <select
-                            id="categorySelect"
-                            onchange="syncCategoryFromSelect(this.value)"
-                            class="w-full pl-10 pr-8 py-2.5 sm:py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm font-medium appearance-none cursor-pointer"
-                        >
-                            <option value="All">All Categories</option>
-                            <option value="Textbooks & Notes">Textbooks &amp; Notes</option>
-                            <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
-                            <option value="Furniture & Room">Furniture &amp; Room</option>
-                            <option value="Fashion & Clothes">Fashion &amp; Clothes</option>
-                            <option value="Vehicles & Bikes">Vehicles &amp; Bikes</option>
-                            <option value="Sports & Hobbies">Sports &amp; Hobbies</option>
-                            <option value="Others">Others</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-
-                    <!-- Condition Select -->
-                    <div class="md:col-span-2 relative">
-                        <select
-                            id="conditionSelect"
-                            onchange="applyFilters()"
-                            class="w-full px-3.5 py-2.5 sm:py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm font-medium appearance-none cursor-pointer"
-                        >
-                            <option value="All">All Conditions</option>
-                            <option value="Like New">Like New</option>
-                            <option value="Used - Good">Used - Good</option>
-                            <option value="Used - Fair">Used - Fair</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-
-                    <!-- Sort Select -->
-                    <div class="md:col-span-2 relative">
-                        <select
-                            id="sortSelect"
-                            onchange="applyFilters()"
-                            class="w-full px-3.5 py-2.5 sm:py-3 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm font-medium appearance-none cursor-pointer"
-                        >
-                            <option value="newest">Newest First</option>
-                            <option value="price_asc">Price: Low to High</option>
-                            <option value="price_desc">Price: High to Low</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    </div>
-                </div>
+            <div class="flex items-center gap-2 shrink-0 pl-5 sm:pl-0">
+                <button onclick="openSyncModal()" class="font-bold text-campus-dark underline decoration-campus-lime decoration-2 underline-offset-2 hover:text-campus-lime transition-colors">
+                    About Sync
+                </button>
+                <button onclick="document.getElementById('syncTipBanner').classList.add('hidden')" class="p-1 text-slate-400 hover:text-slate-600" aria-label="Dismiss tip">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
             </div>
         </div>
     </section>
 
-    <!-- ==================== CATEGORY PILLS ==================== -->
-    <div class="bg-white border-b border-slate-200/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                <!-- Populated dynamically by JS -->
+    <!-- ==================== LISTING TYPE TABS (ALL / FOR SALE / WTB) ==================== -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="inline-flex items-center p-1 rounded-full bg-campus-warm border border-campus-sand shadow-sm">
+            <button id="typeTabAll" onclick="selectListingType('all')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all bg-campus-dark text-white shadow-sm">
+                All Posts
+            </button>
+            <button id="typeTabSell" onclick="selectListingType('sell')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-campus-dark">
+                For Sale
+            </button>
+            <button id="typeTabBuy" onclick="selectListingType('buy')" class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-amber-700">
+                Looking to Buy (WTB)
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== CATEGORY CHIPS & FILTER BAR ==================== -->
+    <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- Scrollable Category Chips -->
+            <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- Condition & Sort Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <select id="conditionSelect" onchange="applyFilters()" class="px-3.5 py-2 rounded-full bg-white border border-campus-sand text-xs font-bold text-campus-dark focus:border-campus-lime outline-none">
+                    <option value="All">All Conditions</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Gently Used">Gently Used</option>
+                    <option value="Vintage/Thrift">Vintage/Thrift</option>
+                    <option value="Well Used">Well Used</option>
+                </select>
+                <select id="sortSelect" onchange="applyFilters()" class="px-3.5 py-2 rounded-full bg-white border border-campus-sand text-xs font-bold text-campus-dark focus:border-campus-lime outline-none">
+                    <option value="newest">Newest First</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                </select>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- ==================== MAIN LISTINGS AREA ==================== -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <!-- Results Header -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+    <!-- ==================== MAIN LISTINGS GRID ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div class="flex items-center justify-between mb-4">
             <div>
-                <h2 id="sectionTitle" class="text-lg sm:text-xl font-extrabold text-campus-dark">
-                    Fresh Campus Listings
-                </h2>
-                <p id="resultsCount" class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-                    Showing 0 items
-                </p>
+                <h2 id="sectionTitle" class="text-lg sm:text-xl font-black text-campus-dark">All Preloved Finds</h2>
+                <p id="resultsCount" class="text-xs font-semibold text-slate-500">Showing 0 items</p>
             </div>
-            <button id="clearFiltersBtn" onclick="resetFilters()" class="hidden text-xs sm:text-sm font-semibold text-campus-dark hover:text-campus-lime flex items-center gap-1 transition-colors">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                Reset Filters
+            <button id="clearFiltersBtn" onclick="resetFilters()" class="hidden px-3 py-1.5 rounded-full bg-campus-warm hover:bg-campus-sand text-xs font-bold text-campus-dark transition-colors">
+                Clear filters
             </button>
         </div>
 
-        <!-- Listings Grid -->
-        <div id="listingsGrid" class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-            <!-- Item cards rendered dynamically -->
-        </div>
+        <!-- Product Grid -->
+        <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
 
         <!-- Empty State -->
-        <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-dashed border-slate-300 mt-4">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-campus-bg flex items-center justify-center text-campus-dark">
-                <i data-lucide="package-search" class="w-8 h-8"></i>
+        <div id="emptyState" class="bg-white rounded-3xl border border-campus-sand p-8 sm:p-12 text-center max-w-lg mx-auto mt-6 shadow-sm">
+            <div class="w-16 h-16 mx-auto rounded-3xl bg-campus-lime/20 text-campus-dark flex items-center justify-center mb-4">
+                <i data-lucide="package-open" class="w-8 h-8"></i>
             </div>
-            <h3 class="text-lg font-bold text-slate-800">No items found</h3>
-            <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-                Try adjusting your search or filters, or be the first to sell something in this category!
+            <h3 id="emptyStateTitle" class="text-xl font-black text-campus-dark">No preloved items yet</h3>
+            <p id="emptyStateDesc" class="text-sm text-slate-500 mt-2 leading-relaxed">
+                The campus shelf is completely fresh! Be the first student to list an item for sale or post what you are looking to buy.
             </p>
-            <div class="mt-5 flex justify-center gap-3">
-                <button onclick="resetFilters()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                    Clear Filters
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+                <button onclick="openPostModal()" class="px-6 py-3 rounded-full bg-campus-dark hover:bg-campus-deep text-white font-extrabold text-sm shadow-sm transition-all active:scale-95 flex items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4 text-campus-lime"></i>
+                    Post Your First Item
                 </button>
-                <button onclick="openPostModal()" class="px-4 py-2 rounded-xl bg-campus-lime hover:bg-campus-limeHover text-campus-deep text-sm font-bold">
-                    + Sell Item
+                <button id="emptyResetBtn" onclick="resetFilters()" class="hidden px-5 py-3 rounded-full bg-campus-warm hover:bg-campus-sand text-campus-dark font-bold text-sm transition-colors">
+                    Show All
                 </button>
             </div>
         </div>
     </main>
 
     <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-campus-dark text-white mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-white/10">
-                <!-- Brand -->
-                <div>
-                    <div class="inline-flex items-center gap-1.5 font-retro font-black text-2xl">
-                        <span class="bg-campus-lime text-campus-dark px-2 py-0.5 rounded-lg -rotate-2 inline-block">Re</span>
-                        <span>Campus</span>
-                    </div>
-                    <p class="text-campus-lime text-xs font-bold mt-1 tracking-wide">Buy, Swap &amp; Save</p>
-                    <p class="text-sm text-green-100/75 mt-3 leading-relaxed">
-                        Built for Malaysian university &amp; college students to easily buy, sell, and give pre-loved items a second life right on campus.
-                    </p>
-                </div>
-
-                <!-- Safety Tips -->
-                <div>
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-campus-lime mb-3 flex items-center gap-1.5">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        Campus Meetup Safety Tips
-                    </h4>
-                    <ul class="space-y-2 text-xs sm:text-sm text-green-100/80">
-                        <li>• Always meet in busy, well-lit campus spots (Library, Café, Student Center).</li>
-                        <li>• Inspect the item thoroughly before making any cash or QR payment.</li>
-                        <li>• Avoid transferring deposits before seeing the item in person.</li>
-                    </ul>
-                </div>
-
-                <!-- Quick Links -->
-                <div>
-                    <h4 class="font-bold text-sm uppercase tracking-wider text-campus-lime mb-3">Quick Actions</h4>
-                    <div class="flex flex-col items-start gap-2 text-sm text-green-100/85">
-                        <button onclick="openPostModal()" class="hover:text-campus-lime transition-colors">Post a Free Student Ad</button>
-                        <button onclick="toggleFavoritesView(true)" class="hover:text-campus-lime transition-colors">View Saved Items</button>
-                        <button onclick="resetFilters()" class="hover:text-campus-lime transition-colors">Browse All Categories</button>
-                    </div>
-                </div>
-            </div>
-            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-green-100/60">
-                <p>&copy; 2026 ReCampus Student Marketplace. Inspired by Mudah.my.</p>
-                <p>Save money. Reduce waste. Support fellow students.</p>
-            </div>
+    <footer class="mt-auto border-t border-campus-sand bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong class="text-campus-dark">ReCampus</strong> — Buy, Swap &amp; Save. Built for students.</p>
+            <p>Meet safely on campus when buying or swapping items.</p>
         </div>
     </footer>
 
-    <!-- ==================== MODAL: POST AN AD (SELL ITEM) ==================== -->
-    <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden modal-animate my-auto max-h-[92vh] flex flex-col">
-            <!-- Modal Header -->
-            <div class="bg-campus-dark text-white px-5 sm:px-6 py-4 flex items-center justify-between shrink-0">
+    <!-- ==================== MODAL: POST NEW ITEM ==================== -->
+    <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-campus-cream w-full max-w-xl max-h-[92vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col modal-pop border border-campus-sand">
+            <!-- Header -->
+            <div class="bg-campus-dark text-white px-5 py-4 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="text-lg font-extrabold flex items-center gap-2">
-                        <i data-lucide="tag" class="w-5 h-5 text-campus-lime"></i>
-                        Sell Your Item on ReCampus
-                    </h3>
-                    <p class="text-xs text-green-100/80">Fill in the details below so fellow students can contact you.</p>
+                    <h3 class="font-black text-base sm:text-lg">Post to ReCampus</h3>
+                    <p class="text-[11px] text-green-100/80">Your listing will be visible live to all students.</p>
                 </div>
-                <button onclick="closePostModal()" class="p-2 rounded-xl hover:bg-white/10 transition-colors" aria-label="Close modal">
+                <button onclick="closePostModal()" class="p-1.5 rounded-full hover:bg-white/10" aria-label="Close modal">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Form Body -->
+            <!-- Form -->
             <form id="postAdForm" onsubmit="handlePostSubmit(event)" class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <!-- Listing Type Toggle -->
+                <div>
+                    <label class="block text-sm font-bold text-campus-dark mb-1.5">What would you like to post? *</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="postTypeSellBtn" onclick="setPostType('sell')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-dark bg-campus-dark text-white font-extrabold text-sm transition-all">
+                            <i data-lucide="tag" class="w-4 h-4 text-campus-lime"></i>
+                            For Sale (Sell)
+                        </button>
+                        <button type="button" id="postTypeBuyBtn" onclick="setPostType('buy')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-sand bg-white text-slate-600 font-extrabold text-sm transition-all hover:border-amber-400">
+                            <i data-lucide="search" class="w-4 h-4 text-amber-500"></i>
+                            Looking to Buy (WTB)
+                        </button>
+                    </div>
+                    <input type="hidden" id="itemListingType" value="sell">
+                </div>
+
                 <!-- Photo Upload -->
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Item Photo *</label>
+                    <label class="block text-sm font-bold text-campus-dark mb-1.5">Item Photo</label>
                     <div
                         id="dropZone"
                         onclick="document.getElementById('itemImageInput').click()"
-                        class="relative border-2 border-dashed border-slate-300 hover:border-campus-lime rounded-2xl p-4 text-center cursor-pointer transition-colors bg-slate-50"
+                        class="relative border-2 border-dashed border-campus-sand hover:border-campus-lime rounded-2xl p-4 text-center cursor-pointer transition-colors bg-white"
                     >
                         <input type="file" id="itemImageInput" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)">
-                        <div id="uploadPlaceholder" class="py-4">
-                            <div class="w-12 h-12 mx-auto rounded-xl bg-campus-lime/20 text-campus-dark flex items-center justify-center mb-2">
+                        <div id="uploadPlaceholder" class="py-3">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-campus-lime/20 text-campus-dark flex items-center justify-center mb-2">
                                 <i data-lucide="camera" class="w-6 h-6"></i>
                             </div>
-                            <p class="text-sm font-semibold text-slate-700">Click to upload photo or drag &amp; drop</p>
-                            <p class="text-xs text-slate-400 mt-0.5">JPG, PNG, WEBP (Auto-resized for fast saving)</p>
+                            <p class="text-sm font-bold text-slate-700">Click to upload photo or drag &amp; drop</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Auto-compressed and shared live with all students</p>
                         </div>
-                        <div id="imagePreviewContainer" class="hidden relative">
-                            <img id="imagePreview" src="" alt="Preview" class="max-h-48 mx-auto rounded-xl object-contain">
-                            <button type="button" onclick="clearImageUpload(event)" class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove Photo
+                        <div id="imagePreviewContainer" class="hidden">
+                            <img id="imagePreview" src="" alt="Preview" class="max-h-48 mx-auto rounded-xl object-cover">
+                            <button type="button" onclick="clearImageUpload(event)" class="mt-2 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">
+                                Remove Photo
                             </button>
                         </div>
                     </div>
-                    <!-- Optional URL fallback -->
-                    <input
-                        type="url"
-                        id="itemImageUrl"
-                        oninput="handleImageUrlInput(this.value)"
-                        placeholder="Or paste an image URL (optional)"
-                        class="mt-2 w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-xs"
-                    >
                 </div>
 
                 <!-- Title & Price -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="sm:col-span-2">
-                        <label for="itemTitle" class="block text-sm font-bold text-slate-700 mb-1">Item Title *</label>
+                        <label for="itemTitle" class="block text-sm font-bold text-campus-dark mb-1">Item Name *</label>
                         <input
                             type="text"
                             id="itemTitle"
                             required
-                            maxlength="80"
-                            placeholder="e.g., Casio FX-570EX Calculator"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm"
+                            placeholder="e.g. Casio fx-570EX Calculator"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/25 outline-none text-sm"
                         >
                     </div>
                     <div>
-                        <label for="itemPrice" class="block text-sm font-bold text-slate-700 mb-1">Price (RM) *</label>
+                        <label id="itemPriceLabel" for="itemPrice" class="block text-sm font-bold text-campus-dark mb-1">Price (RM) *</label>
                         <input
                             type="number"
                             id="itemPrice"
                             required
                             min="0"
                             step="0.50"
-                            placeholder="45"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm font-semibold"
+                            placeholder="35"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/25 outline-none text-sm font-bold"
                         >
                     </div>
                 </div>
 
                 <!-- Category & Condition -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="itemCategory" class="block text-sm font-bold text-slate-700 mb-1">Category *</label>
-                        <select
-                            id="itemCategory"
-                            required
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm"
-                        >
+                        <label for="itemCategory" class="block text-sm font-bold text-campus-dark mb-1">Category *</label>
+                        <select id="itemCategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm font-medium">
                             <option value="Textbooks & Notes">Textbooks &amp; Notes</option>
-                            <option value="Electronics & Gadgets">Electronics &amp; Gadgets</option>
-                            <option value="Furniture & Room">Furniture &amp; Room</option>
-                            <option value="Fashion & Clothes">Fashion &amp; Clothes</option>
-                            <option value="Vehicles & Bikes">Vehicles &amp; Bikes</option>
-                            <option value="Sports & Hobbies">Sports &amp; Hobbies</option>
-                            <option value="Others">Others</option>
+                            <option value="Pre-loved Clothes">Pre-loved Clothes</option>
+                            <option value="Gadgets & Tech">Gadgets &amp; Tech</option>
+                            <option value="Dorm & Room">Dorm &amp; Room</option>
+                            <option value="Study Kits">Study Kits</option>
+                            <option value="Bags & Shoes">Bags &amp; Shoes</option>
                         </select>
                     </div>
                     <div>
-                        <label for="itemCondition" class="block text-sm font-bold text-slate-700 mb-1">Condition *</label>
-                        <select
-                            id="itemCondition"
-                            required
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm"
-                        >
+                        <label for="itemCondition" class="block text-sm font-bold text-campus-dark mb-1">Condition *</label>
+                        <select id="itemCondition" required class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm font-medium">
                             <option value="Like New">Like New</option>
-                            <option value="Used - Good">Used - Good</option>
-                            <option value="Used - Fair">Used - Fair</option>
+                            <option value="Gently Used">Gently Used</option>
+                            <option value="Vintage/Thrift">Vintage/Thrift</option>
+                            <option value="Well Used">Well Used</option>
                         </select>
                     </div>
                 </div>
 
-                <!-- Campus Location -->
-                <div>
-                    <label for="itemLocation" class="block text-sm font-bold text-slate-700 mb-1">Campus / Meetup Location *</label>
-                    <input
-                        type="text"
-                        id="itemLocation"
-                        required
-                        placeholder="e.g., Hostel Block B, Library Area, Ayer Lanas Campus"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm"
-                    >
-                </div>
-
-                <!-- Seller Name & Phone -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Location & Seller Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="sellerName" class="block text-sm font-bold text-slate-700 mb-1">Your Name *</label>
+                        <label for="sellerName" class="block text-sm font-bold text-campus-dark mb-1">Your Name *</label>
                         <input
                             type="text"
                             id="sellerName"
                             required
-                            placeholder="e.g., Aiman Hakim"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm"
+                            placeholder="e.g. Aina"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm"
                         >
                     </div>
                     <div>
-                        <label for="sellerPhone" class="block text-sm font-bold text-slate-700 mb-1">Phone Number (WhatsApp) *</label>
+                        <label for="sellerPhone" class="block text-sm font-bold text-campus-dark mb-1">Phone / WhatsApp *</label>
                         <input
                             type="tel"
                             id="sellerPhone"
                             required
-                            placeholder="e.g., 012-3456789"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm"
+                            placeholder="e.g. 0123456789"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm"
                         >
                     </div>
                 </div>
 
+                <div>
+                    <label for="itemLocation" class="block text-sm font-bold text-campus-dark mb-1">Campus / Meetup Location *</label>
+                    <input
+                        type="text"
+                        id="itemLocation"
+                        required
+                        placeholder="e.g. Main Library / Hostel Block B"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm"
+                    >
+                </div>
+
                 <!-- Description -->
                 <div>
-                    <label for="itemDescription" class="block text-sm font-bold text-slate-700 mb-1">Detailed Description *</label>
+                    <label for="itemDescription" class="block text-sm font-bold text-campus-dark mb-1">Details *</label>
                     <textarea
                         id="itemDescription"
                         required
                         rows="3"
-                        placeholder="Mention age of item, defects (if any), reason for selling, whether price is negotiable..."
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-campus-lime focus:ring-2 focus:ring-campus-lime/30 outline-none text-sm resize-none"
+                        placeholder="Describe condition, size, defects (if any), or when you can meet up..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-campus-sand focus:border-campus-lime outline-none text-sm resize-none"
                     ></textarea>
                 </div>
 
-                <!-- Submit Buttons -->
-                <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
-                    <button type="button" onclick="closePostModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-                        Cancel
-                    </button>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-campus-lime hover:bg-campus-limeHover text-campus-deep text-sm font-extrabold shadow-sm transition-all active:scale-95 flex items-center gap-2">
-                        <i data-lucide="send" class="w-4 h-4"></i>
-                        Publish Ad Now
-                    </button>
-                </div>
+                <!-- Submit -->
+                <button
+                    type="submit"
+                    class="w-full py-3.5 rounded-2xl bg-campus-dark hover:bg-campus-deep text-white font-extrabold text-sm shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                >
+                    <i data-lucide="send" class="w-4 h-4 text-campus-lime"></i>
+                    Publish Live Now
+                </button>
             </form>
         </div>
     </div>
 
-    <!-- ==================== MODAL: ITEM DETAIL & CONTACT SELLER ==================== -->
-    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden modal-animate my-auto max-h-[92vh] flex flex-col">
-            <!-- Close floating button -->
-            <div class="relative bg-slate-100 shrink-0">
-                <img id="detailImage" src="" alt="Item Photo" class="w-full h-60 sm:h-80 object-cover">
-                <button onclick="closeDetailModal()" class="absolute top-3 right-3 p-2 rounded-full bg-black/50 hover:bg-black/70 text-white backdrop-blur-sm transition-colors" aria-label="Close details">
+    <!-- ==================== MODAL: ITEM DETAILS & CONTACT ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col modal-pop border border-campus-sand">
+            <!-- Image Header -->
+            <div class="relative aspect-[16/10] sm:aspect-[16/9] bg-campus-warm shrink-0">
+                <img id="detailImage" src="" alt="" class="w-full h-full object-cover">
+                <button onclick="closeDetailModal()" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center transition-colors" aria-label="Close">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
-                <button id="detailFavBtn" onclick="" class="absolute top-3 left-3 p-2.5 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md transition-all" aria-label="Save item">
-                    <i data-lucide="heart" class="w-5 h-5"></i>
-                </button>
-                <span id="detailConditionBadge" class="absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow"></span>
+                <button id="detailFavBtn" class="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow flex items-center justify-center" aria-label="Save"></button>
+                <span id="detailConditionBadge" class="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-extrabold shadow"></span>
+                <span id="detailTypeBadge" class="absolute bottom-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-extrabold shadow"></span>
             </div>
 
             <!-- Content -->
-            <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
-                <!-- Header Info -->
-                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                    <div>
-                        <span id="detailCategory" class="text-xs font-bold uppercase tracking-wider text-campus-lime"></span>
-                        <h2 id="detailTitle" class="text-xl sm:text-2xl font-extrabold text-campus-dark mt-0.5"></h2>
-                        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-500 mt-1.5">
-                            <span class="inline-flex items-center gap-1">
-                                <i data-lucide="map-pin" class="w-4 h-4 text-campus-lime"></i>
-                                <span id="detailLocation"></span>
-                            </span>
-                            <span class="inline-flex items-center gap-1">
-                                <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
-                                <span id="detailTime"></span>
-                            </span>
-                        </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div>
+                    <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+                        <span id="detailCategory" class="font-extrabold text-campus-lime uppercase tracking-wide"></span>
+                        <span id="detailTime"></span>
                     </div>
-                    <div class="text-2xl sm:text-3xl font-black text-campus-dark shrink-0" id="detailPrice"></div>
+                    <h2 id="detailTitle" class="text-xl sm:text-2xl font-black text-campus-dark mt-1 leading-tight"></h2>
+                    <p id="detailPrice" class="text-2xl font-black text-campus-dark mt-2"></p>
+                    <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 mt-1">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-campus-lime"></i>
+                        <span id="detailLocation"></span>
+                    </p>
                 </div>
 
-                <!-- Description -->
-                <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Item Details</h4>
+                <div class="bg-campus-cream rounded-2xl p-4 border border-campus-sand">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Item Details</h4>
                     <p id="detailDescription" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
                 </div>
 
-                <!-- Seller Card & Contact Buttons -->
-                <div class="bg-campus-bg rounded-2xl p-4 sm:p-5 border border-campus-dark/10">
-                    <div class="flex items-center justify-between gap-3 mb-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-full bg-campus-dark text-campus-lime font-extrabold text-lg flex items-center justify-center shrink-0" id="detailSellerAvatar">
-                                A
-                            </div>
-                            <div>
-                                <p class="text-xs font-semibold text-slate-500">Sold by student</p>
-                                <p class="text-base font-extrabold text-campus-dark" id="detailSellerName"></p>
-                                <p class="text-sm font-bold text-slate-700" id="detailSellerPhone"></p>
-                            </div>
+                <!-- Seller Card -->
+                <div class="bg-white rounded-2xl p-4 border border-campus-sand flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="detailSellerAvatar" class="w-11 h-11 rounded-2xl bg-campus-dark text-campus-lime flex items-center justify-center font-black text-lg shrink-0">S</div>
+                        <div>
+                            <p id="detailSellerName" class="font-extrabold text-campus-dark text-sm"></p>
+                            <p id="detailSellerPhone" class="text-xs font-bold text-slate-500"></p>
                         </div>
-                        <!-- Delete button (shown for user-posted ads) -->
-                        <button id="deleteAdBtn" onclick="" class="hidden px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold items-center gap-1.5 transition-colors">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            Delete Ad
-                        </button>
                     </div>
+                    <button id="deleteAdBtn" class="hidden items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Delete Ad
+                    </button>
+                </div>
 
-                    <!-- Contact Actions -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <a id="whatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm shadow-sm transition-all active:scale-95">
-                            <i data-lucide="message-circle" class="w-4 h-4"></i>
-                            WhatsApp Seller
-                        </a>
-                        <a id="callBtn" href="#" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-campus-dark hover:bg-campus-deep text-white font-bold text-sm shadow-sm transition-all active:scale-95">
-                            <i data-lucide="phone-call" class="w-4 h-4"></i>
-                            Call Seller
-                        </a>
-                        <button id="copyPhoneBtn" onclick="" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-bold text-sm transition-all active:scale-95">
-                            <i data-lucide="copy" class="w-4 h-4"></i>
-                            Copy Number
-                        </button>
-                    </div>
+                <!-- Contact Buttons -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                    <a id="whatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-extrabold text-sm shadow-sm transition-all active:scale-95">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        WhatsApp
+                    </a>
+                    <a id="callBtn" href="#" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-campus-dark hover:bg-campus-deep text-white font-extrabold text-sm shadow-sm transition-all active:scale-95">
+                        <i data-lucide="phone" class="w-4 h-4 text-campus-lime"></i>
+                        Call Now
+                    </a>
+                    <button id="copyPhoneBtn" class="flex items-center justify-center gap-2 py-3 rounded-2xl bg-campus-warm hover:bg-campus-sand text-campus-dark font-extrabold text-sm transition-all active:scale-95">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        Copy Number
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SYNC INFO ==================== -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden modal-pop border border-campus-sand">
+            <div class="bg-campus-dark text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-extrabold text-base flex items-center gap-2">
+                    <i data-lucide="globe" class="w-5 h-5 text-campus-lime"></i>
+                    Real-Time Cloud Sync Active
+                </h3>
+                <button onclick="closeSyncModal()" class="p-1.5 rounded-full hover:bg-white/10" aria-label="Close tip">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
+                <p>
+                    <strong>ReCampus</strong> is connected to a live shared cloud database. Every <strong>For Sale</strong> or <strong>Looking to Buy (WTB)</strong> post—along with its compressed photo, price, and seller phone number—updates automatically for all students on any phone or computer.
+                </p>
+                <div class="bg-campus-cream rounded-2xl p-4 border border-campus-sand space-y-1.5">
+                    <h4 class="font-extrabold text-campus-dark flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-campus-lime"></i>
+                        No Extra Setup Needed
+                    </h4>
+                    <p class="text-xs text-slate-600">
+                        Your wishlist stays saved on your device, and you can delete any listing that you posted using the <strong>Delete Ad</strong> button inside its detail view.
+                    </p>
+                </div>
+                <div class="pt-1 flex justify-end">
+                    <button onclick="closeSyncModal()" class="px-5 py-2.5 rounded-full bg-campus-dark text-white font-bold text-sm hover:bg-campus-deep">
+                        Got it!
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none hidden">
-        <div class="bg-campus-dark text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 text-sm font-semibold toast-animate border border-white/10">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-campus-lime"></i>
+    <div id="toastContainer" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60]">
+        <div class="bg-campus-dark text-white px-5 py-3 rounded-full shadow-xl border border-campus-lime/40 flex items-center gap-2 text-xs sm:text-sm font-bold">
+            <i data-lucide="check-circle" class="w-4 h-4 text-campus-lime"></i>
             <span id="toastMessage">Done!</span>
         </div>
     </div>
 
-    <!-- ==================== APPLICATION LOGIC ==================== -->
-    <script>
-        // Storage keys
-        const STORAGE_KEY_ITEMS = 'recampus_listings_v1';
-        const STORAGE_KEY_FAVS = 'recampus_favorites_v1';
+    <!-- ==================== APPLICATION LOGIC (FIREBASE + UI) ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const STORAGE_KEY_FAVS = 'recampus_preloved_favs_v4';
+        const COLLECTION_NAME = 'recampus_listings';
 
         const CATEGORIES = [
             'All',
             'Textbooks & Notes',
-            'Electronics & Gadgets',
-            'Furniture & Room',
-            'Fashion & Clothes',
-            'Vehicles & Bikes',
-            'Sports & Hobbies',
-            'Others'
+            'Pre-loved Clothes',
+            'Gadgets & Tech',
+            'Dorm & Room',
+            'Study Kits',
+            'Bags & Shoes'
         ];
 
-        // Realistic Malaysian university student sample items
-        const SAMPLE_ITEMS = [
-            {
-                id: 'sample-1',
-                title: 'Casio FX-570EX ClassWiz Scientific Calculator',
-                price: 55,
-                category: 'Electronics & Gadgets',
-                condition: 'Like New',
-                location: 'Faculty of Computing, Library Area',
-                sellerName: 'Aiman Hakim',
-                sellerPhone: '012-3456789',
-                description: 'Used for 1 semester only. Original Casio ClassWiz with slide-on hard case. All buttons working perfectly and screen has zero scratches. Great for Engineering & Maths students.',
-                image: 'https://placehold.co/600x450/1b3b24/8ab84e?text=Casio+FX-570EX',
-                createdAt: Date.now() - 1000 * 60 * 35,
-                isUserAd: false
-            },
-            {
-                id: 'sample-2',
-                title: 'Engineering Calculus Textbook (8th Edition)',
-                price: 40,
-                category: 'Textbooks & Notes',
-                condition: 'Used - Good',
-                location: 'Hostel Block A, Ayer Lanas Campus',
-                sellerName: 'Nurul Izzati',
-                sellerPhone: '019-8765432',
-                description: 'Complete pages, minimal pencil highlights on Chapter 2 & 3. Binding is still very strong. Bought new for RM 110. Price slightly negotiable if self-pickup at Block A.',
-                image: 'https://placehold.co/600x450/244c2e/ffffff?text=Calculus+Textbook',
-                createdAt: Date.now() - 1000 * 60 * 60 * 3,
-                isUserAd: false
-            },
-            {
-                id: 'sample-3',
-                title: 'Foldable Study Desk Lamp (USB Rechargeable)',
-                price: 18,
-                category: 'Furniture & Room',
-                condition: 'Like New',
-                location: 'Hostel Block C',
-                sellerName: 'Daniel Tan',
-                sellerPhone: '017-2233445',
-                description: '3 brightness modes (warm, cool, daylight). Very bright and easy on the eyes for late night study. Includes USB charging cable.',
-                image: 'https://placehold.co/600x450/8ab84e/1b3b24?text=LED+Study+Lamp',
-                createdAt: Date.now() - 1000 * 60 * 60 * 8,
-                isUserAd: false
-            },
-            {
-                id: 'sample-4',
-                title: 'Hisense 45L Mini Fridge (Compact Hostel Size)',
-                price: 220,
-                category: 'Furniture & Room',
-                condition: 'Used - Good',
-                location: 'Kolej Kediaman B',
-                sellerName: 'Farah Nadia',
-                sellerPhone: '011-55667788',
-                description: 'Cooling very well, quiet compressor. Used for 2 semesters before graduating. Perfect for keeping drinks, milk, and fruits in your hostel room. Buyer arranges pickup.',
-                image: 'https://placehold.co/600x450/1b3b24/e2f0cb?text=Mini+Fridge+45L',
-                createdAt: Date.now() - 1000 * 60 * 60 * 19,
-                isUserAd: false
-            },
-            {
-                id: 'sample-5',
-                title: 'Used Folding Bicycle 20-Inch (7 Speed)',
-                price: 180,
-                category: 'Vehicles & Bikes',
-                condition: 'Used - Fair',
-                location: 'Main Gate Bicycle Rack',
-                sellerName: 'Hafiz Rahman',
-                sellerPhone: '013-9988776',
-                description: 'Easy to cycle from hostel to lecture halls. Tires still good, brakes working well. Some minor scratches on frame from normal campus use.',
-                image: 'https://placehold.co/600x450/365c3e/8ab84e?text=Folding+Bike',
-                createdAt: Date.now() - 1000 * 60 * 60 * 28,
-                isUserAd: false
-            },
-            {
-                id: 'sample-6',
-                title: 'Logitech Wireless Keyboard & Mouse Combo',
-                price: 45,
-                category: 'Electronics & Gadgets',
-                condition: 'Like New',
-                location: 'Student Center Café',
-                sellerName: 'Kavitha Devi',
-                sellerPhone: '016-4455667',
-                description: 'Silent keys, single USB receiver included. Battery lasts super long. Selling because I upgraded to a mechanical keyboard.',
-                image: 'https://placehold.co/600x450/132a19/8ab84e?text=Wireless+Keyboard',
-                createdAt: Date.now() - 1000 * 60 * 60 * 48,
-                isUserAd: false
-            },
-            {
-                id: 'sample-7',
-                title: 'White Cotton Lab Coat (Size M)',
-                price: 25,
-                category: 'Fashion & Clothes',
-                condition: 'Used - Good',
-                location: 'Faculty of Science',
-                sellerName: 'Siti Aisyah',
-                sellerPhone: '014-3322110',
-                description: 'Clean, freshly washed, no chemical stains or tears. Thick comfortable cotton. Suitable for Chemistry, Bio & Engineering labs.',
-                image: 'https://placehold.co/600x450/e5ebe5/1b3b24?text=Student+Lab+Coat',
-                createdAt: Date.now() - 1000 * 60 * 60 * 72,
-                isUserAd: false
-            },
-            {
-                id: 'sample-8',
-                title: 'Waterproof Laptop Backpack (Fits 15.6")',
-                price: 35,
-                category: 'Fashion & Clothes',
-                condition: 'Used - Good',
-                location: 'Central Library Entrance',
-                sellerName: 'Zulhilmi Azman',
-                sellerPhone: '018-6677889',
-                description: 'Dark green minimalist backpack with padded laptop compartment and side bottle pockets. Zippers all smooth.',
-                image: 'https://placehold.co/600x450/1b3b24/ffffff?text=Laptop+Backpack',
-                createdAt: Date.now() - 1000 * 60 * 60 * 96,
-                isUserAd: false
-            }
-        ];
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeListings = null;
 
-        // App State
         let items = [];
         let favorites = [];
         let activeCategory = 'All';
+        let activeListingType = 'all';
+        let searchQuery = '';
         let showFavoritesOnly = false;
         let uploadedImageBase64 = '';
-        let toastTimeout = null;
+        let toastTimer = null;
 
-        // Initialize App
+        function setCloudStatus(isLive, message) {
+            const dot = document.getElementById('cloudStatusDot');
+            const text = document.getElementById('cloudStatusText');
+            if (!dot || !text) return;
+            if (isLive) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-campus-lime shrink-0 mt-1 sm:mt-0';
+                text.innerHTML = `<span class="font-bold">Live Cloud Sync:</span> ${message}`;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mt-1 sm:mt-0';
+                text.innerHTML = `<span class="font-bold">Sync Notice:</span> ${message}`;
+            }
+        }
+
+        async function initFirebase() {
+            try {
+                // Your ReCampus Firebase configuration for GitHub Pages / standalone hosting
+                const defaultFirebaseConfig = {
+                    apiKey: "AIzaSyDylbiQ83qjEacGfrw7NAAegSqB-hWfH4o",
+                    authDomain: "recampus-b7a3d.firebaseapp.com",
+                    projectId: "recampus-b7a3d",
+                    storageBucket: "recampus-b7a3d.firebasestorage.app",
+                    messagingSenderId: "753895549303",
+                    appId: "1:753895549303:web:80db40720018da80375972",
+                    measurementId: "G-M8EGZSZ7YW"
+                };
+
+                const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                    ? JSON.parse(__firebase_config)
+                    : defaultFirebaseConfig;
+
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                });
+
+                subscribeToListings();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setCloudStatus(false, 'Could not connect to shared database. Please refresh.');
+            }
+        }
+
+        function subscribeToListings() {
+            if (!db || !currentUser) return;
+            if (unsubscribeListings) unsubscribeListings();
+
+            const listingsRef = collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+
+            unsubscribeListings = onSnapshot(
+                listingsRef,
+                (snapshot) => {
+                    const loaded = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        loaded.push({
+                            id: docSnap.id,
+                            ...data,
+                            type: data.type === 'buy' ? 'buy' : 'sell',
+                            createdAt: Number(data.createdAt) || Date.now()
+                        });
+                    });
+                    items = loaded;
+                    setCloudStatus(true, 'All students see posted items in real time.');
+                    applyFilters();
+                },
+                (error) => {
+                    console.error('Firestore snapshot error:', error);
+                    setCloudStatus(false, 'Unable to load live items right now.');
+                }
+            );
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            renderCategoryPills();
+            loadFavorites();
+            renderCategoryChips();
             updateFavCounter();
             applyFilters();
             setupDragAndDrop();
             lucide.createIcons();
+            initFirebase();
         });
 
-        function loadState() {
+        function loadFavorites() {
             try {
-                const storedItems = localStorage.getItem(STORAGE_KEY_ITEMS);
-                items = storedItems ? JSON.parse(storedItems) : [...SAMPLE_ITEMS];
-                if (!storedItems) {
-                    localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
-                }
-            } catch (e) {
-                items = [...SAMPLE_ITEMS];
-            }
-
-            try {
-                const storedFavs = localStorage.getItem(STORAGE_KEY_FAVS);
-                favorites = storedFavs ? JSON.parse(storedFavs) : [];
+                const rawFavs = localStorage.getItem(STORAGE_KEY_FAVS);
+                favorites = rawFavs ? JSON.parse(rawFavs) : [];
             } catch (e) {
                 favorites = [];
-            }
-        }
-
-        function saveItems() {
-            try {
-                localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
-            } catch (e) {
-                showToast('Storage full! Try a smaller photo.');
             }
         }
 
@@ -742,31 +672,64 @@
 
         function updateFavCounter() {
             document.getElementById('favCountBadge').textContent = favorites.length;
+            const btn = document.getElementById('favoritesToggleBtn');
             const icon = document.getElementById('favHeaderIcon');
             if (showFavoritesOnly) {
-                document.getElementById('favoritesToggleBtn').classList.add('border-campus-lime', 'bg-campus-lime/15');
+                btn.classList.add('border-campus-lime', 'bg-campus-lime/20');
                 icon.setAttribute('fill', '#1b3b24');
             } else {
-                document.getElementById('favoritesToggleBtn').classList.remove('border-campus-lime', 'bg-campus-lime/15');
+                btn.classList.remove('border-campus-lime', 'bg-campus-lime/20');
                 icon.removeAttribute('fill');
             }
         }
 
-        function renderCategoryPills() {
-            const container = document.getElementById('categoryPills');
+        function selectListingType(type) {
+            activeListingType = type;
+            const tabAll = document.getElementById('typeTabAll');
+            const tabSell = document.getElementById('typeTabSell');
+            const tabBuy = document.getElementById('typeTabBuy');
+
+            const base = 'px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold transition-all ';
+            tabAll.className = base + (type === 'all' ? 'bg-campus-dark text-white shadow-sm' : 'text-slate-600 hover:text-campus-dark');
+            tabSell.className = base + (type === 'sell' ? 'bg-campus-dark text-white shadow-sm' : 'text-slate-600 hover:text-campus-dark');
+            tabBuy.className = base + (type === 'buy' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:text-amber-700');
+
+            applyFilters();
+        }
+
+        function setPostType(type) {
+            const input = document.getElementById('itemListingType');
+            const sellBtn = document.getElementById('postTypeSellBtn');
+            const buyBtn = document.getElementById('postTypeBuyBtn');
+            const priceLabel = document.getElementById('itemPriceLabel');
+
+            input.value = type;
+            if (type === 'buy') {
+                buyBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-amber-500 bg-amber-500 text-white font-extrabold text-sm transition-all shadow-sm';
+                sellBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-sand bg-white text-slate-600 font-extrabold text-sm transition-all hover:border-campus-lime';
+                priceLabel.textContent = 'Budget (RM) *';
+            } else {
+                sellBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-dark bg-campus-dark text-white font-extrabold text-sm transition-all shadow-sm';
+                buyBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 border-campus-sand bg-white text-slate-600 font-extrabold text-sm transition-all hover:border-amber-400';
+                priceLabel.textContent = 'Price (RM) *';
+            }
+        }
+
+        function renderCategoryChips() {
+            const container = document.getElementById('categoryChips');
+            if (!container) return;
             container.innerHTML = CATEGORIES.map(cat => {
                 const isActive = activeCategory === cat;
-                const label = cat === 'All' ? 'All Categories' : cat;
                 return `
                     <button
                         onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
-                        class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all border ${
+                        class="shrink-0 px-3.5 py-2 rounded-full text-xs font-bold transition-all border ${
                             isActive
                                 ? 'bg-campus-dark text-white border-campus-dark shadow-sm'
-                                : 'bg-white text-slate-600 border-slate-200 hover:border-campus-lime hover:text-campus-dark'
+                                : 'bg-white text-slate-600 border-campus-sand hover:border-campus-lime hover:text-campus-dark'
                         }"
                     >
-                        ${label}
+                        ${cat}
                     </button>
                 `;
             }).join('');
@@ -774,14 +737,16 @@
 
         function selectCategory(cat) {
             activeCategory = cat;
-            document.getElementById('categorySelect').value = cat;
-            renderCategoryPills();
+            renderCategoryChips();
             applyFilters();
         }
 
-        function syncCategoryFromSelect(val) {
-            activeCategory = val;
-            renderCategoryPills();
+        function syncSearch(val) {
+            searchQuery = val;
+            const desk = document.getElementById('searchInputDesktop');
+            const mob = document.getElementById('searchInputMobile');
+            if (desk && desk.value !== val) desk.value = val;
+            if (mob && mob.value !== val) mob.value = val;
             applyFilters();
         }
 
@@ -793,33 +758,36 @@
 
         function resetFilters() {
             activeCategory = 'All';
+            activeListingType = 'all';
             showFavoritesOnly = false;
-            document.getElementById('searchInput').value = '';
-            document.getElementById('categorySelect').value = 'All';
+            syncSearch('');
             document.getElementById('conditionSelect').value = 'All';
             document.getElementById('sortSelect').value = 'newest';
             updateFavCounter();
-            renderCategoryPills();
+            selectListingType('all');
+            renderCategoryChips();
             applyFilters();
         }
 
         function applyFilters() {
-            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const q = searchQuery.trim().toLowerCase();
             const condition = document.getElementById('conditionSelect').value;
             const sortBy = document.getElementById('sortSelect').value;
 
+            document.getElementById('heroTotalItems').textContent = items.length;
+
             let filtered = items.filter(item => {
                 if (showFavoritesOnly && !favorites.includes(item.id)) return false;
+                if (activeListingType !== 'all' && (item.type || 'sell') !== activeListingType) return false;
                 if (activeCategory !== 'All' && item.category !== activeCategory) return false;
                 if (condition !== 'All' && item.condition !== condition) return false;
-                if (query) {
-                    const text = `${item.title} ${item.description} ${item.location} ${item.category}`.toLowerCase();
-                    if (!text.includes(query)) return false;
+                if (q) {
+                    const haystack = `${item.title} ${item.description} ${item.location} ${item.category} ${item.sellerName} ${item.type}`.toLowerCase();
+                    if (!haystack.includes(q)) return false;
                 }
                 return true;
             });
 
-            // Sort
             if (sortBy === 'newest') {
                 filtered.sort((a, b) => b.createdAt - a.createdAt);
             } else if (sortBy === 'price_asc') {
@@ -828,17 +796,18 @@
                 filtered.sort((a, b) => Number(b.price) - Number(a.price));
             }
 
-            // Update headers
-            const titleEl = document.getElementById('sectionTitle');
-            titleEl.textContent = showFavoritesOnly
-                ? 'Your Saved Items'
-                : (activeCategory === 'All' ? 'Fresh Campus Listings' : activeCategory);
+            let heading = 'All Preloved Finds';
+            if (showFavoritesOnly) heading = 'Your Saved Wishlist';
+            else if (activeListingType === 'sell') heading = 'Items For Sale';
+            else if (activeListingType === 'buy') heading = 'Looking to Buy (WTB)';
+            else if (activeCategory !== 'All') heading = activeCategory;
 
+            document.getElementById('sectionTitle').textContent = heading;
             document.getElementById('resultsCount').textContent =
                 `Showing ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
 
-            const hasActiveFilter = showFavoritesOnly || activeCategory !== 'All' || condition !== 'All' || query !== '';
-            document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hasActiveFilter);
+            const isFiltered = showFavoritesOnly || activeListingType !== 'all' || activeCategory !== 'All' || condition !== 'All' || q !== '';
+            document.getElementById('clearFiltersBtn').classList.toggle('hidden', !isFiltered);
 
             renderListings(filtered);
         }
@@ -848,21 +817,40 @@
             return Number.isInteger(num) ? `RM ${num}` : `RM ${num.toFixed(2)}`;
         }
 
-        function timeAgo(timestamp) {
-            const seconds = Math.floor((Date.now() - timestamp) / 1000);
-            if (seconds < 60) return 'Just now';
-            const minutes = Math.floor(seconds / 60);
-            if (minutes < 60) return `${minutes}m ago`;
-            const hours = Math.floor(minutes / 60);
-            if (hours < 24) return `${hours}h ago`;
-            const days = Math.floor(hours / 24);
-            return `${days}d ago`;
+        function timeAgo(ts) {
+            const sec = Math.floor((Date.now() - ts) / 1000);
+            if (sec < 60) return 'Just now';
+            const min = Math.floor(sec / 60);
+            if (min < 60) return `${min}m ago`;
+            const hr = Math.floor(min / 60);
+            if (hr < 24) return `${hr}h ago`;
+            return `${Math.floor(hr / 24)}d ago`;
         }
 
-        function getConditionBadgeClass(condition) {
-            if (condition === 'Like New') return 'bg-campus-lime text-campus-deep';
-            if (condition === 'Used - Good') return 'bg-amber-100 text-amber-800';
+        function getConditionClass(cond) {
+            if (cond === 'Like New') return 'bg-campus-lime text-campus-deep';
+            if (cond === 'Gently Used') return 'bg-emerald-100 text-emerald-800';
+            if (cond === 'Vintage/Thrift') return 'bg-amber-100 text-amber-900';
             return 'bg-slate-200 text-slate-700';
+        }
+
+        function getTypeBadgeClass(type) {
+            return type === 'buy' ? 'bg-amber-500 text-white' : 'bg-campus-dark text-campus-lime';
+        }
+
+        function getTypeBadgeLabel(type) {
+            return type === 'buy' ? 'WANTED' : 'FOR SALE';
+        }
+
+        function getWhatsAppUrl(item) {
+            const digits = String(item.sellerPhone || '').replace(/\D/g, '');
+            const waNum = digits.startsWith('60')
+                ? digits
+                : (digits.startsWith('0') ? '60' + digits.slice(1) : '60' + digits);
+            const msgText = item.type === 'buy'
+                ? `Hi ${item.sellerName}, I saw your WTB post "${item.title}" (Budget ${formatPrice(item.price)}) on ReCampus. I have this item available!`
+                : `Hi ${item.sellerName}, I'm interested in buying your "${item.title}" (${formatPrice(item.price)}) on ReCampus. Is it still available?`;
+            return `https://wa.me/${waNum}?text=${encodeURIComponent(msgText)}`;
         }
 
         function escapeHtml(str) {
@@ -880,6 +868,20 @@
 
             if (list.length === 0) {
                 grid.innerHTML = '';
+                const emptyTitle = document.getElementById('emptyStateTitle');
+                const emptyDesc = document.getElementById('emptyStateDesc');
+                const emptyResetBtn = document.getElementById('emptyResetBtn');
+
+                if (items.length === 0) {
+                    emptyTitle.textContent = 'No preloved items yet';
+                    emptyDesc.textContent = 'The campus shelf is completely fresh! Be the first student to list an item for sale or post what you are looking to buy.';
+                    emptyResetBtn.classList.add('hidden');
+                } else {
+                    emptyTitle.textContent = 'No matching items found';
+                    emptyDesc.textContent = 'Try another search or filter, or post a new listing for fellow students.';
+                    emptyResetBtn.classList.remove('hidden');
+                }
+
                 emptyState.classList.remove('hidden');
                 lucide.createIcons();
                 return;
@@ -889,49 +891,66 @@
 
             grid.innerHTML = list.map(item => {
                 const isFav = favorites.includes(item.id);
-                const fallbackImg = `https://placehold.co/600x450/1b3b24/8ab84e?text=${encodeURIComponent(item.title.slice(0, 18))}`;
+                const isBuy = item.type === 'buy';
+                const fallback = `https://placehold.co/600x480/${isBuy ? '92400e' : '1b3b24'}/${isBuy ? 'fde68a' : '8ab84e'}?text=${encodeURIComponent(item.title.slice(0, 18))}`;
                 return `
-                    <article onclick="openDetailModal('${item.id}')" class="listing-card bg-white rounded-2xl border border-slate-200/80 overflow-hidden cursor-pointer flex flex-col">
-                        <!-- Image -->
-                        <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                    <article class="preloved-card bg-white rounded-3xl border border-campus-sand overflow-hidden flex flex-col">
+                        <div onclick="openDetailModal('${item.id}')" class="relative aspect-[4/3] bg-campus-warm overflow-hidden cursor-pointer">
                             <img
-                                src="${escapeHtml(item.image || fallbackImg)}"
+                                src="${escapeHtml(item.image || fallback)}"
                                 alt="${escapeHtml(item.title)}"
                                 loading="lazy"
-                                onerror="this.src='${fallbackImg}'"
-                                class="w-full h-full object-cover"
+                                onerror="this.src='${fallback}'"
+                                class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
                             >
-                            <!-- Favorite Button -->
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide shadow ${getTypeBadgeClass(item.type)}">
+                                ${getTypeBadgeLabel(item.type)}
+                            </span>
                             <button
                                 type="button"
                                 onclick="toggleFavorite(event, '${item.id}')"
-                                class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center transition-transform active:scale-90"
-                                aria-label="Save item"
+                                class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center transition-transform active:scale-90"
+                                aria-label="Save to wishlist"
                             >
                                 <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'text-red-500 fill-red-500' : 'text-slate-600'}"></i>
                             </button>
-                            <!-- Condition Badge -->
-                            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold shadow-sm ${getConditionBadgeClass(item.condition)}">
+                            <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold shadow-sm ${getConditionClass(item.condition)}">
                                 ${escapeHtml(item.condition)}
                             </span>
                         </div>
 
-                        <!-- Card Content -->
-                        <div class="p-3 sm:p-3.5 flex flex-col flex-1">
-                            <p class="text-[11px] font-bold text-campus-lime uppercase tracking-wide truncate">${escapeHtml(item.category)}</p>
-                            <h3 class="text-sm sm:text-[15px] font-bold text-slate-800 line-clamp-2 leading-snug mt-0.5 flex-1">
-                                ${escapeHtml(item.title)}
-                            </h3>
-                            <p class="text-base sm:text-lg font-black text-campus-dark mt-2">
-                                ${formatPrice(item.price)}
-                            </p>
-                            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 mt-2 pt-2 border-t border-slate-100">
-                                <span class="inline-flex items-center gap-1 truncate">
-                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                                    <span class="truncate">${escapeHtml(item.location)}</span>
-                                </span>
+                        <div class="p-3.5 sm:p-4 flex flex-col flex-1">
+                            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                                <span class="font-bold text-campus-lime uppercase tracking-wide truncate">${escapeHtml(item.category)}</span>
                                 <span class="shrink-0">${timeAgo(item.createdAt)}</span>
                             </div>
+
+                            <h3 onclick="openDetailModal('${item.id}')" class="text-sm sm:text-[15px] font-extrabold text-campus-dark line-clamp-2 leading-snug mt-1 cursor-pointer hover:text-campus-lime transition-colors flex-1">
+                                ${escapeHtml(item.title)}
+                            </h3>
+
+                            <p class="text-lg sm:text-xl font-black ${isBuy ? 'text-amber-600' : 'text-campus-dark'} mt-2">
+                                ${isBuy ? 'Budget ' : ''}${formatPrice(item.price)}
+                            </p>
+
+                            <div class="flex flex-col gap-1 text-[11px] text-slate-500 mt-1.5 pb-3 border-b border-campus-warm">
+                                <span class="inline-flex items-center gap-1 truncate">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-campus-lime shrink-0"></i>
+                                    <span class="truncate">${escapeHtml(item.location)}</span>
+                                </span>
+                                <span class="inline-flex items-center gap-1 truncate">
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                                    <span class="truncate">${escapeHtml(item.sellerName)}</span>
+                                </span>
+                            </div>
+
+                            <button
+                                onclick="openDetailModal('${item.id}')"
+                                class="mt-3 w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl ${isBuy ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-campus-dark hover:bg-campus-deep text-white'} text-xs font-extrabold transition-all active:scale-95"
+                            >
+                                <i data-lucide="${isBuy ? 'hand-heart' : 'shopping-bag'}" class="w-3.5 h-3.5"></i>
+                                ${isBuy ? 'I Have This Item' : 'Buy / Contact Seller'}
+                            </button>
                         </div>
                     </article>
                 `;
@@ -942,70 +961,64 @@
 
         function toggleFavorite(event, id) {
             event.stopPropagation();
-            const index = favorites.indexOf(id);
-            if (index > -1) {
-                favorites.splice(index, 1);
-                showToast('Removed from saved items');
+            const idx = favorites.indexOf(id);
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+                showToast('Removed from wishlist');
             } else {
                 favorites.push(id);
-                showToast('Saved to favorites!');
+                showToast('Saved to your wishlist!');
             }
             saveFavorites();
             applyFilters();
         }
 
-        // ==================== DETAIL MODAL ====================
         function openDetailModal(id) {
             const item = items.find(i => i.id === id);
             if (!item) return;
 
-            const fallbackImg = `https://placehold.co/600x450/1b3b24/8ab84e?text=${encodeURIComponent(item.title.slice(0, 18))}`;
-            document.getElementById('detailImage').src = item.image || fallbackImg;
-            document.getElementById('detailImage').onerror = function() { this.src = fallbackImg; };
+            const isBuy = item.type === 'buy';
+            const fallback = `https://placehold.co/600x480/${isBuy ? '92400e' : '1b3b24'}/${isBuy ? 'fde68a' : '8ab84e'}?text=${encodeURIComponent(item.title.slice(0, 18))}`;
+            const imgEl = document.getElementById('detailImage');
+            imgEl.src = item.image || fallback;
+            imgEl.onerror = function() { this.src = fallback; };
+
             document.getElementById('detailCategory').textContent = item.category;
             document.getElementById('detailTitle').textContent = item.title;
             document.getElementById('detailLocation').textContent = item.location;
-            document.getElementById('detailTime').textContent = `Posted ${timeAgo(item.createdAt)}`;
-            document.getElementById('detailPrice').textContent = formatPrice(item.price);
+            document.getElementById('detailTime').textContent = `Listed ${timeAgo(item.createdAt)}`;
+            document.getElementById('detailPrice').textContent = `${isBuy ? 'Budget ' : ''}${formatPrice(item.price)}`;
             document.getElementById('detailDescription').textContent = item.description;
 
-            const condBadge = document.getElementById('detailConditionBadge');
-            condBadge.textContent = item.condition;
-            condBadge.className = `absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-bold shadow ${getConditionBadgeClass(item.condition)}`;
+            const badge = document.getElementById('detailConditionBadge');
+            badge.textContent = item.condition;
+            badge.className = `absolute bottom-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-extrabold shadow ${getConditionClass(item.condition)}`;
 
-            // Seller Info
+            const typeBadge = document.getElementById('detailTypeBadge');
+            typeBadge.textContent = getTypeBadgeLabel(item.type);
+            typeBadge.className = `absolute bottom-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-black tracking-wide shadow ${getTypeBadgeClass(item.type)}`;
+
             document.getElementById('detailSellerName').textContent = item.sellerName;
             document.getElementById('detailSellerPhone').textContent = item.sellerPhone;
             document.getElementById('detailSellerAvatar').textContent = (item.sellerName || 'S').charAt(0).toUpperCase();
 
-            // Format Malaysian WhatsApp link
-            const cleanDigits = item.sellerPhone.replace(/\D/g, '');
-            const waNumber = cleanDigits.startsWith('60')
-                ? cleanDigits
-                : (cleanDigits.startsWith('0') ? '60' + cleanDigits.slice(1) : '60' + cleanDigits);
-            const waMessage = encodeURIComponent(
-                `Hi ${item.sellerName}, I'm interested in your "${item.title}" listed on ReCampus for ${formatPrice(item.price)}. Is it still available?`
-            );
-            document.getElementById('whatsappBtn').href = `https://wa.me/${waNumber}?text=${waMessage}`;
-            document.getElementById('callBtn').href = `tel:${item.sellerPhone.replace(/\s+/g, '')}`;
-
-            // Copy Phone button
+            document.getElementById('whatsappBtn').href = getWhatsAppUrl(item);
+            document.getElementById('callBtn').href = `tel:${String(item.sellerPhone || '').replace(/\s+/g, '')}`;
             document.getElementById('copyPhoneBtn').onclick = () => copyPhoneNumber(item.sellerPhone);
 
-            // Detail Favorite button
-            const detailFavBtn = document.getElementById('detailFavBtn');
+            const favBtn = document.getElementById('detailFavBtn');
             const isFav = favorites.includes(item.id);
-            detailFavBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${isFav ? 'text-red-500 fill-red-500' : 'text-slate-700'}"></i>`;
-            detailFavBtn.onclick = (e) => {
+            favBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${isFav ? 'text-red-500 fill-red-500' : 'text-slate-600'}"></i>`;
+            favBtn.onclick = (e) => {
                 toggleFavorite(e, item.id);
                 const nowFav = favorites.includes(item.id);
-                detailFavBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${nowFav ? 'text-red-500 fill-red-500' : 'text-slate-700'}"></i>`;
+                favBtn.innerHTML = `<i data-lucide="heart" class="w-5 h-5 ${nowFav ? 'text-red-500 fill-red-500' : 'text-slate-600'}"></i>`;
                 lucide.createIcons();
             };
 
-            // Delete button for user-posted ads
             const deleteBtn = document.getElementById('deleteAdBtn');
-            if (item.isUserAd) {
+            const isOwner = currentUser && item.userId === currentUser.uid;
+            if (isOwner) {
                 deleteBtn.classList.remove('hidden');
                 deleteBtn.classList.add('inline-flex');
                 deleteBtn.onclick = () => deleteAd(item.id);
@@ -1029,31 +1042,35 @@
         }
 
         function copyPhoneNumber(phone) {
-            const tempInput = document.createElement('textarea');
-            tempInput.value = phone;
-            document.body.appendChild(tempInput);
-            tempInput.select();
+            const textarea = document.createElement('textarea');
+            textarea.value = phone;
+            document.body.appendChild(textarea);
+            textarea.select();
             try {
                 document.execCommand('copy');
                 showToast(`Copied: ${phone}`);
-            } catch (err) {
+            } catch (e) {
                 showToast('Could not copy number');
             }
-            document.body.removeChild(tempInput);
+            document.body.removeChild(textarea);
         }
 
-        function deleteAd(id) {
-            items = items.filter(i => i.id !== id);
-            favorites = favorites.filter(favId => favId !== id);
-            saveItems();
-            saveFavorites();
-            closeDetailModal();
-            applyFilters();
-            showToast('Your ad has been deleted.');
+        async function deleteAd(id) {
+            if (!db || !currentUser) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, id));
+                favorites = favorites.filter(f => f !== id);
+                saveFavorites();
+                closeDetailModal();
+                showToast('Your post has been deleted.');
+            } catch (err) {
+                console.error('Delete failed:', err);
+                showToast('Could not delete post. Please try again.');
+            }
         }
 
-        // ==================== POST AN AD MODAL ====================
         function openPostModal() {
+            setPostType('sell');
             const modal = document.getElementById('postModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1063,6 +1080,21 @@
 
         function closePostModal() {
             const modal = document.getElementById('postModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function openSyncModal() {
+            const modal = document.getElementById('syncModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('syncModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = '';
@@ -1084,9 +1116,7 @@
             });
             zone.addEventListener('drop', e => {
                 const file = e.dataTransfer.files[0];
-                if (file && file.type.startsWith('image/')) {
-                    processImageFile(file);
-                }
+                if (file && file.type.startsWith('image/')) processImageFile(file);
             });
         }
 
@@ -1100,64 +1130,49 @@
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
-                    // Resize to keep localStorage lightweight
                     const canvas = document.createElement('canvas');
-                    const maxDim = 800;
-                    let width = img.width;
-                    let height = img.height;
-                    if (width > maxDim || height > maxDim) {
-                        if (width > height) {
-                            height = Math.round((height * maxDim) / width);
-                            width = maxDim;
+                    const maxDim = 640;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
                         } else {
-                            width = Math.round((width * maxDim) / height);
-                            height = maxDim;
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
                         }
                     }
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-                    uploadedImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
-                    showImagePreview(uploadedImageBase64);
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    uploadedImageBase64 = canvas.toDataURL('image/jpeg', 0.65);
+                    document.getElementById('imagePreview').src = uploadedImageBase64;
+                    document.getElementById('uploadPlaceholder').classList.add('hidden');
+                    document.getElementById('imagePreviewContainer').classList.remove('hidden');
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function handleImageUrlInput(url) {
-            if (url.trim()) {
-                uploadedImageBase64 = '';
-                showImagePreview(url.trim());
-            } else if (!uploadedImageBase64) {
-                hideImagePreview();
-            }
-        }
-
-        function showImagePreview(src) {
-            document.getElementById('imagePreview').src = src;
-            document.getElementById('uploadPlaceholder').classList.add('hidden');
-            document.getElementById('imagePreviewContainer').classList.remove('hidden');
-        }
-
-        function hideImagePreview() {
+        function clearImageUpload(event) {
+            event.stopPropagation();
+            uploadedImageBase64 = '';
+            document.getElementById('itemImageInput').value = '';
             document.getElementById('imagePreview').src = '';
             document.getElementById('uploadPlaceholder').classList.remove('hidden');
             document.getElementById('imagePreviewContainer').classList.add('hidden');
         }
 
-        function clearImageUpload(event) {
-            event.stopPropagation();
-            uploadedImageBase64 = '';
-            document.getElementById('itemImageInput').value = '';
-            document.getElementById('itemImageUrl').value = '';
-            hideImagePreview();
-        }
-
-        function handlePostSubmit(event) {
+        async function handlePostSubmit(event) {
             event.preventDefault();
+            if (!db || !currentUser) {
+                showToast('Still connecting to live database. Try again in a moment.');
+                return;
+            }
 
+            const type = document.getElementById('itemListingType').value === 'buy' ? 'buy' : 'sell';
             const title = document.getElementById('itemTitle').value.trim();
             const price = parseFloat(document.getElementById('itemPrice').value) || 0;
             const category = document.getElementById('itemCategory').value;
@@ -1166,13 +1181,12 @@
             const sellerName = document.getElementById('sellerName').value.trim();
             const sellerPhone = document.getElementById('sellerPhone').value.trim();
             const description = document.getElementById('itemDescription').value.trim();
-            const urlFallback = document.getElementById('itemImageUrl').value.trim();
 
-            const finalImage = uploadedImageBase64 || urlFallback ||
-                `https://placehold.co/600x450/1b3b24/8ab84e?text=${encodeURIComponent(title.slice(0, 18))}`;
+            const image = uploadedImageBase64 ||
+                `https://placehold.co/600x480/${type === 'buy' ? '92400e' : '1b3b24'}/${type === 'buy' ? 'fde68a' : '8ab84e'}?text=${encodeURIComponent(title.slice(0, 18))}`;
 
             const newItem = {
-                id: 'ad-' + Date.now(),
+                type,
                 title,
                 price,
                 category,
@@ -1181,48 +1195,77 @@
                 sellerName,
                 sellerPhone,
                 description,
-                image: finalImage,
-                createdAt: Date.now(),
-                isUserAd: true
+                image,
+                userId: currentUser.uid,
+                createdAt: Date.now()
             };
 
-            items.unshift(newItem);
-            saveItems();
+            try {
+                const listingsRef = collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+                await addDoc(listingsRef, newItem);
 
-            // Reset form
-            document.getElementById('postAdForm').reset();
-            uploadedImageBase64 = '';
-            hideImagePreview();
-            closePostModal();
+                document.getElementById('postAdForm').reset();
+                uploadedImageBase64 = '';
+                document.getElementById('imagePreview').src = '';
+                document.getElementById('uploadPlaceholder').classList.remove('hidden');
+                document.getElementById('imagePreviewContainer').classList.add('hidden');
 
-            // Reset filters so user sees their new ad right away
-            resetFilters();
-            showToast('Your item is now live on ReCampus!');
+                closePostModal();
+                resetFilters();
+                showToast(type === 'buy' ? 'Your WTB post is now live for everyone!' : 'Your item is now live for everyone!');
+            } catch (err) {
+                console.error('Publish error:', err);
+                showToast('Could not publish post. Try a smaller image.');
+            }
         }
 
-        // ==================== TOAST HELPER ====================
-        function showToast(message) {
+        function showToast(msg) {
             const container = document.getElementById('toastContainer');
-            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastMessage').textContent = msg;
             container.classList.remove('hidden');
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
                 container.classList.add('hidden');
-            }, 2600);
+            }, 2500);
         }
 
-        // Close modals on Escape key or backdrop click
+        Object.assign(window, {
+            resetFilters,
+            syncSearch,
+            toggleFavoritesView,
+            openPostModal,
+            closePostModal,
+            openSyncModal,
+            closeSyncModal,
+            selectCategory,
+            selectListingType,
+            setPostType,
+            applyFilters,
+            toggleFavorite,
+            openDetailModal,
+            closeDetailModal,
+            handleImageFileSelect,
+            clearImageUpload,
+            handlePostSubmit,
+            copyPhoneNumber,
+            deleteAd
+        });
+
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
                 closePostModal();
                 closeDetailModal();
+                closeSyncModal();
             }
         });
-        document.getElementById('postModal').addEventListener('click', e => {
-            if (e.target.id === 'postModal') closePostModal();
-        });
-        document.getElementById('detailModal').addEventListener('click', e => {
-            if (e.target.id === 'detailModal') closeDetailModal();
+        ['postModal', 'detailModal', 'syncModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', e => {
+                if (e.target.id === id) {
+                    if (id === 'postModal') closePostModal();
+                    if (id === 'detailModal') closeDetailModal();
+                    if (id === 'syncModal') closeSyncModal();
+                }
+            });
         });
     </script>
 </body>
